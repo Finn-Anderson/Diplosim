@@ -16,7 +16,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mesh")
 		class UStaticMeshComponent* BasketMesh;
 
-	void RedeemReward();
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Reward")
+		class UNiagaraSystem* ConfettiSystem;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Reward")
+		USoundBase* RewardSound;
+
+	void RedeemReward(class ACamera* Camera);
 
 private:
 	TSubclassOf<class AResource> PickReward(class ACamera* Camera);

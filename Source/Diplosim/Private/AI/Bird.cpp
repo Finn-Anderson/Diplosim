@@ -30,7 +30,8 @@ void ABird::Poo()
 	FVector velocity = MovementComponent->Velocity + FVector(0.0f, 0.0f, -100.0f);
 
 	AProjectile* projectile = GetWorld()->SpawnActor<AProjectile>(AttackComponent->ProjectileClass, startLoc, velocity.Rotation());
-	projectile->SpawnNiagaraSystems(this);
+	projectile->SetOwnerAndColour(this);
+	projectile->SpawnNiagaraSystems();
 	projectile->ProjectileMovementComponent->Velocity = velocity;
 
 	Camera->TimerManager->CreateTimer("Poo", this, GetPooTimer(), "Poo", {}, false, true);

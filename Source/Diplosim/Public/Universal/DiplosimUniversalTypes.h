@@ -5,6 +5,17 @@
 #include "DiplosimUniversalTypes.generated.h"
 
 //
+// Enemies
+//
+UENUM()
+enum class EEnemyTypes : uint8
+{
+	Wisp,
+	BlessedCrystal,
+	ChosenWisp
+};
+
+//
 // Politics
 //
 UENUM()

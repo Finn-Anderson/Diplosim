@@ -259,7 +259,8 @@ void UNaturalDisasterComponent::GeneratePurifier(float Magnitude)
 
 	AProjectile* projectile = GetWorld()->SpawnActor<AProjectile>(PurifierClass, location, rotation);
 	projectile->ProjectileMesh->SetRelativeScale3D(FVector(Magnitude));
-	projectile->SpawnNiagaraSystems(Grid->Camera);
+	projectile->SetOwnerAndColour(Grid->Camera);
+	projectile->SpawnNiagaraSystems();
 	projectile->Radius *= Magnitude;
 }
 
@@ -338,7 +339,8 @@ void UNaturalDisasterComponent::GenerateVolcanicRock(float Magnitude, FString Ty
 
 	AProjectile* projectile = GetWorld()->SpawnActor<AProjectile>(VolcanicRockClass, location, rotation);
 	projectile->ProjectileMesh->SetRelativeScale3D(FVector(Magnitude));
-	projectile->SpawnNiagaraSystems(Grid->Camera);
+	projectile->SetOwnerAndColour(Grid->Camera);
+	projectile->SpawnNiagaraSystems();
 	projectile->Radius *= Magnitude;
 	projectile->SetRotationAmount(FRotator(Grid->Camera->Stream.FRandRange(0.0f, 5.0f), Grid->Camera->Stream.FRandRange(0.0f, 5.0f), Grid->Camera->Stream.FRandRange(0.0f, 5.0f)));
 

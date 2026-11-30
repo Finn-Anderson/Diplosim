@@ -71,7 +71,7 @@ void UAttackComponent::PickTarget()
 	}
 
 	ADiplosimGameModeBase* gamemode = Cast<ADiplosimGameModeBase>(GetWorld()->GetAuthGameMode());
-	if (gamemode->Enemies.Contains(GetOwner()) && !gamemode->WavesData.Last().Threats.IsEmpty()) {
+	if (gamemode->DoesEnemiesContainAI(ai).Key && !gamemode->WavesData.Last().Threats.IsEmpty()) {
 		for (const TWeakObjectPtr<AActor>& threat : gamemode->WavesData.Last().Threats) {
 			if (threat == nullptr || !OverlappingEnemies.Contains(threat.Get()))
 				continue;
@@ -310,9 +310,12 @@ void UAttackComponent::Throw()
 
 	FVector velocity = (targetLoc + targetVelocity - startLoc - (0.5f * gravityVector));
 
-	Async(EAsyncExecution::TaskGraphMainTick, [this, startLoc, velocity]() {
+	FLinearColor* colour = nullptr;
+
+	Async(EAsyncExecution::TaskGraphMainTick, [this, startLoc, velocity, colour]() {
 		AProjectile* projectile = GetWorld()->SpawnActor<AProjectile>(ProjectileClass, startLoc, velocity.Rotation());
-		projectile->SpawnNiagaraSystems(GetOwner());
+		projectile->SetOwnerAndColour(GetOwner());
+		projectile->SpawnNiagaraSystems(true);
 		projectile->FactionName = Camera->ConquestManager->GetFaction("", GetOwner())->Name;
 		projectile->ProjectileMovementComponent->Velocity = velocity;
 	});

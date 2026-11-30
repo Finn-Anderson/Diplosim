@@ -1,12 +1,14 @@
 #include "Universal/EggBasket.h"
 
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
 
+#include "Buildings/Work/Service/Stockpile.h"
 #include "Map/Grid.h"
 #include "Player/Camera.h"
 #include "Player/Managers/ResourceManager.h"
 #include "Player/Managers/ConquestManager.h"
-#include "Buildings/Work/Service/Stockpile.h"
+#include "Player/Managers/AudioManager.h"
 #include "Universal/Resource.h"
 
 AEggBasket::AEggBasket()
@@ -61,17 +63,22 @@ TSubclassOf<AResource> AEggBasket::PickReward(ACamera* Camera)
 	return chosenRewards[index];
 }
 
-void AEggBasket::RedeemReward()
+void AEggBasket::RedeemReward(ACamera* Camera)
 {
-	APlayerController* PController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	ACamera* camera = PController->GetPawn<ACamera>();
-
-	TSubclassOf<AResource> reward = PickReward(camera);
+	TSubclassOf<AResource> reward = PickReward(Camera);
 
 	if (reward != nullptr) {
-		int32 amount = camera->Stream.RandRange(10, 100);
+		int32 amount = Camera->Stream.RandRange(10, 100);
 
-		camera->ResourceManager->AddUniversalResource(camera->ConquestManager->GetFaction(camera->ColonyName), reward, amount);
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), ConfettiSystem, GetActorLocation());
+
+		Camera->ResourceManager->AddUniversalResource(Camera->ConquestManager->GetFaction(Camera->ColonyName), reward, amount);
+		Camera->AudioManager->PlayInteractSound(RewardSound, Camera->Stream.FRandRange(0.9f, 1.1f));
+
+		TArray<FString> parsed;
+		reward->GetName().ParseIntoArray(parsed, TEXT("_"));
+
+		Camera->NotifyLog(this, "Good", "You received " + FString::FromInt(amount) + " " + parsed[1].ToLower() + " from the egg basket", Camera->ColonyName);
 	}
 
 	Destroy();

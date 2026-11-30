@@ -179,7 +179,13 @@ public:
 		class UAIInstancedStaticMeshComponent* HISMRebel;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Instance")
-		class UAIInstancedStaticMeshComponent* HISMEnemy;
+		class UAIInstancedStaticMeshComponent* HISMWisp;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Instance")
+		class UAIInstancedStaticMeshComponent* HISMBlessedCrystal;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Instance")
+		class UAIInstancedStaticMeshComponent* HISMChosenWisp;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Instance")
 		class UAIInstancedStaticMeshComponent* HISMSnake;

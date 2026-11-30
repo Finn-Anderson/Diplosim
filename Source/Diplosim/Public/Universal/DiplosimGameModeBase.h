@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Universal/DiplosimUniversalTypes.h"
 #include "GameFramework/GameModeBase.h"
 #include "DiplosimGameModeBase.generated.h"
 
@@ -100,6 +101,28 @@ struct FWaveStruct
 	}
 };
 
+USTRUCT()
+struct FEnemies
+{
+	GENERATED_USTRUCT_BODY()
+
+	UPROPERTY()
+		EEnemyTypes EnemyType;
+
+	UPROPERTY()
+		TArray<AAI*> Enemies;
+
+	FEnemies()
+	{
+		EnemyType = EEnemyTypes::Wisp;
+	}
+
+	bool operator==(const FEnemies& other) const
+	{
+		return (other.EnemyType == EnemyType);
+	}
+};
+
 UCLASS()
 class DIPLOSIM_API ADiplosimGameModeBase : public AGameModeBase
 {
@@ -120,6 +143,10 @@ public:
 	UFUNCTION(BlueprintCallable)
 		bool IsEnemy(AActor* Actor);
 
+	TTuple<bool, int32> DoesEnemiesContainAI(AAI* AI);
+
+	TArray<AAI*> GetEnemiesWithType(EEnemyTypes Type);
+
 	UFUNCTION()
 		void SpawnAllEnemies();
 
@@ -130,7 +157,9 @@ public:
 		void ShowRaidCrystal(bool bShow, FVector Location);
 
 	UFUNCTION()
-		void SpawnAtValidLocation(FLinearColor Colour);
+		void SpawnAtValidLocation(FLinearColor Colour, EEnemyTypes EnemyType);
+
+	bool bEnemiesAllDead();
 
 	bool CheckEnemiesStatus();
 
@@ -147,7 +176,7 @@ public:
 		TSubclassOf<class UNavAreaBase> NavAreaThreat;
 
 	UPROPERTY()
-		TArray<class AAI*> Enemies;
+		TArray<FEnemies> Enemies;
 
 	UPROPERTY()
 		TArray<class AAI*> Snakes;

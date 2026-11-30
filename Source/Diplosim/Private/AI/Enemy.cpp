@@ -19,6 +19,7 @@ AEnemy::AEnemy()
 	ZapComponent->SetAutoActivate(false);
 
 	SpawnLocation = FVector::Zero();
+	EnemyType = EEnemyTypes::Wisp;
 }
 
 void AEnemy::Zap(FVector Location)
@@ -33,4 +34,9 @@ void AEnemy::Zap(FVector Location)
 
 		ZapComponent->Activate(true);
 	});
+}
+
+void AEnemy::SetEnemyType(EEnemyTypes Type)
+{
+	EnemyType = Type;
 }

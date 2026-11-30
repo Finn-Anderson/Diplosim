@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Universal/DiplosimUniversalTypes.h"
 #include "AI/AI.h"
 #include "Enemy.generated.h"
 
@@ -18,5 +19,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI")
 		FVector SpawnLocation;
 
+	UPROPERTY()
+		EEnemyTypes EnemyType;
+
 	void Zap(FVector Location);
+
+	void SetEnemyType(EEnemyTypes Type);
 };

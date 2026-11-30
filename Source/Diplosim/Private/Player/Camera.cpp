@@ -876,7 +876,7 @@ void ACamera::Action(const struct FInputActionInstance& Instance)
 			return;
 
 		if (HoveredActor.Actor->IsA<AEggBasket>())
-			Cast<AEggBasket>(HoveredActor.Actor)->RedeemReward();
+			Cast<AEggBasket>(HoveredActor.Actor)->RedeemReward(this);
 		else {
 			if (HoveredActor.Actor->IsA<ACitizen>() && ArmyManager->IsCitizenInAnArmy(Cast<ACitizen>(HoveredActor.Actor)))
 				ArmyManager->SetSelectedArmy(ArmyManager->GetArmyIndex(Cast<ACitizen>(HoveredActor.Actor)));

@@ -308,7 +308,7 @@ void UHealthComponent::Clear(AActor* Attacker)
 		citizen->BioComponent->RemovePartner();
 		citizen->BioComponent->Disown();
 
-		if (Attacker->IsA<AEnemy>() && gamemode->Enemies.Contains(Attacker))
+		if (Attacker->IsA<AEnemy>() && gamemode->DoesEnemiesContainAI(Cast<AEnemy>(Attacker)).Key)
 			gamemode->WavesData.Last().NumKilled++;
 		else {
 			TMap<ACitizen*, int32> favouredChildren;
@@ -349,7 +349,7 @@ void UHealthComponent::Clear(AActor* Attacker)
 			}
 		}
 	}
-	else if (actor->IsA<AEnemy>() && gamemode->Enemies.Contains(actor)) {
+	else if (actor->IsA<AEnemy>() && gamemode->DoesEnemiesContainAI(Cast<AEnemy>(actor)).Key) {
 		gamemode->WavesData.Last().SetDiedTo(Attacker);
 
 		if (gamemode->CheckEnemiesStatus())

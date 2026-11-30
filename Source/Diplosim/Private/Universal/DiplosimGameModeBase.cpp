@@ -37,6 +37,14 @@ ADiplosimGameModeBase::ADiplosimGameModeBase()
 	Grid = nullptr;
 
 	bNoDefensiveBuildings = false;
+
+	FEnemies enemy;
+	enemy.EnemyType = EEnemyTypes::Wisp;
+	Enemies.Add(enemy);
+	enemy.EnemyType = EEnemyTypes::BlessedCrystal;
+	Enemies.Add(enemy);
+	enemy.EnemyType = EEnemyTypes::ChosenWisp;
+	Enemies.Add(enemy);
 }
 
 void ADiplosimGameModeBase::BeginPlay()
@@ -81,7 +89,28 @@ bool ADiplosimGameModeBase::IsSnakeFaction(AActor* Actor)
 
 bool ADiplosimGameModeBase::IsEnemy(AActor* Actor)
 {
-	return Enemies.Contains(Actor) || IsSnakeFaction(Actor);
+	return (Actor->IsA<AAI>() && DoesEnemiesContainAI(Cast<AAI>(Actor)).Key) || IsSnakeFaction(Actor);
+}
+
+TTuple<bool, int32> ADiplosimGameModeBase::DoesEnemiesContainAI(AAI* AI)
+{
+	for (FEnemies enemyStruct : Enemies) {
+		if (!enemyStruct.Enemies.Contains(AI))
+			continue;
+
+		return TTuple<bool, int32>(true, enemyStruct.Enemies.Find(AI));
+	}
+
+	return TTuple<bool, int32>(false, INDEX_NONE);
+}
+
+TArray<AAI*> ADiplosimGameModeBase::GetEnemiesWithType(EEnemyTypes Type)
+{
+	FEnemies enemyStruct;
+	enemyStruct.EnemyType = Type;
+
+	int32 index = Enemies.Find(enemyStruct);
+	return Enemies[index].Enemies;
 }
 
 void ADiplosimGameModeBase::EvaluateThreats()
@@ -320,8 +349,18 @@ void ADiplosimGameModeBase::SpawnAllEnemies()
 		int32 num = FMath::Floor(EnemiesData[i].Tally / 200.0f);
 
 		for (int32 j = 0; j < num; j++) {
+			int32 diff = num - j;
+			int32 chance = Camera->Stream.RandRange(1, 90 + FMath::RoundHalfFromZero(FMath::Clamp(diff / 50.0f * 10.0f, 0.0f, 10.0f)));
+
+			EEnemyTypes chosenType = EEnemyTypes::Wisp;
+			if (chance > 90)
+				chosenType = EEnemyTypes::ChosenWisp;
+			else if (chance > 50)
+				chosenType = EEnemyTypes::BlessedCrystal;
+
 			TArray<FTimerParameterStruct> params;
 			Camera->TimerManager->SetParameter(EnemiesData[i].Colour, params);
+			Camera->TimerManager->SetParameter(chosenType, params);
 			Camera->TimerManager->CreateTimer("SpawnEnemy" + i + j, this, 0.1f * count, "SpawnAtValidLocation", params, false, true);
 
 			count++;
@@ -361,7 +400,7 @@ void ADiplosimGameModeBase::SpawnAllEnemies()
 	Camera->ShowEvent("Event", "Raid");
 }
 
-void ADiplosimGameModeBase::SpawnAtValidLocation(FLinearColor Colour)
+void ADiplosimGameModeBase::SpawnAtValidLocation(FLinearColor Colour, EEnemyTypes EnemyType)
 {
 	int32 index = Camera->Stream.RandRange(0, WavesData.Last().SpawnLocations.Num() - 1);
 
@@ -378,10 +417,14 @@ void ADiplosimGameModeBase::SpawnAtValidLocation(FLinearColor Colour)
 	transform.SetLocation(navLocation.Location);
 
 	AEnemy* enemy = GetWorld()->SpawnActor<AEnemy>(EnemyClass, FVector::Zero(), FRotator(0.0f), params);
+	enemy->SetEnemyType(EnemyType);
 	enemy->MovementComponent->Transform = transform;
 	enemy->Colour = Colour;
 
-	Enemies.Add(enemy);
+	FEnemies enemyStruct;
+	enemyStruct.EnemyType = EnemyType;
+	index = Enemies.Find(enemyStruct);
+	Enemies[index].Enemies.Add(enemy);
 
 	enemy->MoveToBroch();
 }
@@ -412,17 +455,27 @@ void ADiplosimGameModeBase::StartRaid()
 	SetRaidInformation();
 }
 
-bool ADiplosimGameModeBase::CheckEnemiesStatus()
+bool ADiplosimGameModeBase::bEnemiesAllDead()
 {
 	bool bDead = true;
-	for (AAI* ai : Enemies) {
-		bDead = ai->HealthComponent->bDead;
+	for (FEnemies enemyStruct : Enemies) {
+		for (AAI* ai : enemyStruct.Enemies) {
+			bDead = ai->HealthComponent->bDead;
+
+			if (!bDead)
+				break;
+		}
 
 		if (!bDead)
 			break;
 	}
 
-	return UDiplosimUserSettings::GetDiplosimUserSettings()->GetSpawnEnemies() && Grid->CrystalMesh->GetCustomPrimitiveData().Data[0] <= 0.0f && bDead;
+	return bDead;
+}
+
+bool ADiplosimGameModeBase::CheckEnemiesStatus()
+{
+	return UDiplosimUserSettings::GetDiplosimUserSettings()->GetSpawnEnemies() && Grid->CrystalMesh->GetCustomPrimitiveData().Data[0] <= 0.0f && bEnemiesAllDead();
 }
 
 void ADiplosimGameModeBase::TallyEnemyData(TSubclassOf<class AResource> Resource, int32 Amount)

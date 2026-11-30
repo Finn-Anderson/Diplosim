@@ -24,6 +24,7 @@
 #include "Buildings/Work/Service/Builder.h"
 #include "Buildings/Work/Service/Trader.h"
 #include "Buildings/Work/Service/Stockpile.h"
+#include "Buildings/Work/Defence/Tower.h"
 #include "Map/Grid.h"
 #include "Map/AIInstancedStaticMeshComponent.h"
 #include "Map/Atmosphere/AtmosphereComponent.h"
@@ -505,8 +506,15 @@ void UDiplosimSaveGame::SaveGamemode(FActorSaveData& ActorData, AActor* Actor, i
 		gamemodeData->WaveData.Add(waveData);
 	}
 
-	for (AAI* enemy : gamemode->Enemies)
-		gamemodeData->EnemyNames.Add(enemy->GetName());
+	for (FEnemies enemyStruct : gamemode->Enemies) {
+		FEnemyData enemyData;
+		enemyData.Type = enemyStruct.EnemyType;
+
+		for (AAI* enemy : enemyStruct.Enemies)
+			enemyData.EnemyNames.Add(enemy->GetName());
+
+		gamemodeData->EnemyData.Add(enemyData);
+	}
 
 	for (AAI* snake : gamemode->Snakes)
 		gamemodeData->SnakeNames.Add(snake->GetName());
@@ -1137,7 +1145,9 @@ void UDiplosimSaveGame::LoadGamemode(FActorSaveData& ActorData, FGamemodeData& G
 	for (int32 i = 0; i < GamemodeData.EnemiesDataTally.Num(); i++)
 		gamemode->EnemiesData[i].Tally = GamemodeData.EnemiesDataTally[i];
 
-	gamemode->Enemies.Empty();
+	for (FEnemies& enemyStruct : gamemode->Enemies)
+		enemyStruct.Enemies.Empty();
+
 	gamemode->SnakeSpawners.Empty();
 	gamemode->Snakes.Empty();
 
@@ -1181,8 +1191,22 @@ void UDiplosimSaveGame::LoadAI(ACamera* Camera, ADiplosimGameModeBase* Gamemode,
 	ai->MovementComponent->CurrentAnim = AIData.MovementData.CurrentAnim;
 	ai->MovementComponent->LastUpdatedTime = Camera->GetWorld()->GetTimeSeconds();
 
-	if (GamemodeData.EnemyNames.Contains(ActorData.Name))
-		Gamemode->Enemies.Add(ai);
+	if (Actor->IsA<AEnemy>()) {
+		for (FEnemyData data : GamemodeData.EnemyData) {
+			if (!data.EnemyNames.Contains(ActorData.Name))
+				continue;
+
+			for (FEnemies& enemyStruct : Gamemode->Enemies) {
+				if (enemyStruct.EnemyType != data.Type)
+					continue;
+
+				enemyStruct.Enemies.Add(ai);
+				break;
+			}
+
+			break;
+		}
+	}
 	else if (GamemodeData.SnakeNames.Contains(ActorData.Name))
 		Gamemode->Snakes.Add(ai);
 	else if (WorldData.BirdNames.Contains(ActorData.Name))
@@ -1512,8 +1536,12 @@ void UDiplosimSaveGame::LoadTimers(ACamera* Camera, int32 Index, FActorSaveData&
 void UDiplosimSaveGame::InitialiseObjects(ACamera* Camera, ADiplosimGameModeBase* Gamemode, FActorSaveData& ActorData, FActorSaveData SavedData, int32 Index)
 {
 	if (ActorData.Actor->IsA<AProjectile>()) {
-		if (SavedData.Name == Saves[Index].ProjectileData[ActorData.dataIndex].OwnerName)
-			Cast<AProjectile>(ActorData.Actor)->SpawnNiagaraSystems(SavedData.Actor);
+		if (SavedData.Name == Saves[Index].ProjectileData[ActorData.dataIndex].OwnerName) {
+			AProjectile* projectile = Cast<AProjectile>(ActorData.Actor);
+
+			projectile->SetOwnerAndColour(SavedData.Actor);
+			projectile->SpawnNiagaraSystems(true);
+		}
 	}
 	else if (ActorData.Actor->IsA<AAI>()) {
 		InitialiseAI(Camera, ActorData, Saves[Index].AIData[ActorData.dataIndex], SavedData);

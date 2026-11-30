@@ -51,7 +51,9 @@ UAIVisualiser::UAIVisualiser()
 	hisms.Add(&HISMCitizen, TEXT("HISMCitizen"));
 	hisms.Add(&HISMClone, TEXT("HISMClone"));
 	hisms.Add(&HISMRebel, TEXT("HISMRebel"));
-	hisms.Add(&HISMEnemy, TEXT("HISMEnemy"));
+	hisms.Add(&HISMWisp, TEXT("HISMWisp"));
+	hisms.Add(&HISMBlessedCrystal, TEXT("HISMBlessedCrystal"));
+	hisms.Add(&HISMChosenWisp, TEXT("HISMChosenWisp"));
 	hisms.Add(&HISMSnake, TEXT("HISMSnake"));
 	hisms.Add(&HISMBird, TEXT("HISMBird"));
 
@@ -97,7 +99,9 @@ void UAIVisualiser::SetupAttachment(USceneComponent* RootComponent)
 	HISMCitizen->SetupAttachment(AIContainer);
 	HISMClone->SetupAttachment(AIContainer);
 	HISMRebel->SetupAttachment(AIContainer);
-	HISMEnemy->SetupAttachment(AIContainer);
+	HISMWisp->SetupAttachment(AIContainer);
+	HISMBlessedCrystal->SetupAttachment(AIContainer);
+	HISMChosenWisp->SetupAttachment(AIContainer);
 	HISMSnake->SetupAttachment(AIContainer);
 	HISMBird->SetupAttachment(AIContainer);
 	HarvestNiagaraComponent->SetupAttachment(AIContainer);
@@ -246,7 +250,20 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 		RemoveInstances(HISMRebel, faction.Rebels, rebels.Num(), count == Camera->ConquestManager->Factions.Num(), rebelInstancesToDelete);
 		RemoveInstances(HISMClone, faction.Clones, clones.Num(), count == Camera->ConquestManager->Factions.Num(), cloneInstancesToDelte);
 	}
-	RemoveInstances(HISMEnemy, gamemode->Enemies);
+
+	for (FEnemies enemyStruct : gamemode->Enemies) {
+		UAIInstancedStaticMeshComponent* hism = nullptr;
+		if (enemyStruct.EnemyType == EEnemyTypes::Wisp)
+			hism = HISMWisp;
+		else if (enemyStruct.EnemyType == EEnemyTypes::BlessedCrystal)
+			hism = HISMBlessedCrystal;
+		else
+			hism = HISMChosenWisp;
+
+		RemoveInstances(hism, enemyStruct.Enemies);
+		AddInstances(Camera, hism, enemyStruct.Enemies);
+	}
+
 	RemoveInstances(HISMSnake, gamemode->Snakes);
 	RemoveInstances(HISMBird, Camera->Grid->Birds);
 
@@ -259,7 +276,6 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 	}
 	AddInstances(Camera, HISMRebel, rebels);
 	AddInstances(Camera, HISMClone, clones);
-	AddInstances(Camera, HISMEnemy, gamemode->Enemies);
 	AddInstances(Camera, HISMSnake, gamemode->Snakes);
 	AddInstances(Camera, HISMBird, Camera->Grid->Birds);
 
@@ -302,7 +318,8 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 		ais.Append(cs);
 		ais.Append(rebels);
 		ais.Append(clones);
-		ais.Append(gamemode->Enemies);
+		for (FEnemies enemyStruct : gamemode->Enemies)
+			ais.Append(enemyStruct.Enemies);
 		ais.Append(gamemode->Snakes);
 		ais.Append(Camera->Grid->Birds);
 
@@ -321,7 +338,9 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 				instanceTransformsToUpdate.Add("Citizens");
 				instanceTransformsToUpdate.Add("Rebels");
 				instanceTransformsToUpdate.Add("Clones");
-				instanceTransformsToUpdate.Add("Enemies");
+				instanceTransformsToUpdate.Add("Wisp");
+				instanceTransformsToUpdate.Add("BlessedCrystal");
+				instanceTransformsToUpdate.Add("ChosenWisp");
 				instanceTransformsToUpdate.Add("Snakes");
 				instanceTransformsToUpdate.Add("Birds");
 
@@ -329,7 +348,9 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 				instances.Add("Citizens");
 				instances.Add("Rebels");
 				instances.Add("Clones");
-				instances.Add("Enemies");
+				instances.Add("Wisp");
+				instances.Add("BlessedCrystal");
+				instances.Add("ChosenWisp");
 				instances.Add("Snakes");
 				instances.Add("Birds");
 
@@ -364,9 +385,22 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 						ism = HISMClone;
 						index -= (cs.Num() + rebels.Num());
 					}
-					else if (gamemode->Enemies.Contains(ai)) {
-						id = "Enemies";
-						ism = HISMEnemy;
+					else if (gamemode->DoesEnemiesContainAI(ai).Key) {
+						AEnemy* enemy = Cast<AEnemy>(ai);
+
+						if (enemy->EnemyType == EEnemyTypes::Wisp) {
+							id = "Wisp";
+							ism = HISMWisp;
+						}
+						else if (enemy->EnemyType == EEnemyTypes::BlessedCrystal) {
+							id = "BlessedCrystal";
+							ism = HISMBlessedCrystal;
+						}
+						else {
+							id = "ChosenWisp";
+							ism = HISMChosenWisp;
+						}
+
 						index -= (cs.Num() + rebels.Num() + clones.Num());
 					}
 					else if (gamemode->Snakes.Contains(ai)) {
@@ -438,8 +472,14 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 				HISMClone->BatchUpdateTransforms(*instanceTransformsToUpdate.Find("Clones"));
 				HISMClone->BatchUpdateData(*instances.Find("Clones"));
 
-				HISMEnemy->BatchUpdateTransforms(*instanceTransformsToUpdate.Find("Enemies"));
-				HISMEnemy->BatchUpdateData(*instances.Find("Enemies"));
+				HISMWisp->BatchUpdateTransforms(*instanceTransformsToUpdate.Find("Wisp"));
+				HISMWisp->BatchUpdateData(*instances.Find("Wisp"));
+
+				HISMBlessedCrystal->BatchUpdateTransforms(*instanceTransformsToUpdate.Find("BlessedCrystal"));
+				HISMBlessedCrystal->BatchUpdateData(*instances.Find("BlessedCrystal"));
+
+				HISMChosenWisp->BatchUpdateTransforms(*instanceTransformsToUpdate.Find("ChosenWisp"));
+				HISMChosenWisp->BatchUpdateData(*instances.Find("ChosenWisp"));
 
 				HISMSnake->BatchUpdateTransforms(*instanceTransformsToUpdate.Find("Snakes"));
 				HISMSnake->BatchUpdateData(*instances.Find("Snakes"));
@@ -713,10 +753,19 @@ TTuple<UAIInstancedStaticMeshComponent*, int32> UAIVisualiser::GetAIHISM(AAI* AI
 		return info;
 
 	ADiplosimGameModeBase* gamemode = AI->GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>();
+	TTuple<bool, int32> enemyStatus = gamemode->DoesEnemiesContainAI(AI);
 
-	if (gamemode->Enemies.Contains(AI)) {
-		info.Key = HISMEnemy;
-		info.Value = gamemode->Enemies.Find(AI);
+	if (enemyStatus.Key) {
+		AEnemy* enemy = Cast<AEnemy>(AI);
+
+		if (enemy->EnemyType == EEnemyTypes::Wisp)
+			info.Key = HISMWisp;
+		else if (enemy->EnemyType == EEnemyTypes::BlessedCrystal)
+			info.Key = HISMBlessedCrystal;
+		else
+			info.Key = HISMChosenWisp;
+
+		info.Value = enemyStatus.Value;
 	}
 	else if (gamemode->Snakes.Contains(AI)) {
 		info.Key = HISMSnake;
@@ -770,8 +819,12 @@ AAI* UAIVisualiser::GetHISMAI(ACamera* Camera, UAIInstancedStaticMeshComponent* 
 		ai = rebels[Instance];
 	else if (ISM == HISMClone && clones.Num() > Instance)
 		ai = clones[Instance];
-	else if (ISM == HISMEnemy && gamemode->Enemies.Num() > Instance)
-		ai = gamemode->Enemies[Instance];
+	else if (ISM == HISMWisp && gamemode->GetEnemiesWithType(EEnemyTypes::Wisp).Num() > Instance)
+		ai = gamemode->GetEnemiesWithType(EEnemyTypes::Wisp)[Instance];
+	else if (ISM == HISMBlessedCrystal && gamemode->GetEnemiesWithType(EEnemyTypes::BlessedCrystal).Num() > Instance)
+		ai = gamemode->GetEnemiesWithType(EEnemyTypes::BlessedCrystal)[Instance];
+	else if (ISM == HISMChosenWisp && gamemode->GetEnemiesWithType(EEnemyTypes::ChosenWisp).Num() > Instance)
+		ai = gamemode->GetEnemiesWithType(EEnemyTypes::ChosenWisp)[Instance];
 	else if (ISM == HISMSnake && gamemode->Snakes.Num() > Instance)
 		ai = gamemode->Snakes[Instance];
 	else if (ISM == HISMBird && Camera->Grid->Birds.Num() > Instance)
@@ -869,7 +922,8 @@ TArray<AActor*> UAIVisualiser::GetOverlaps(ACamera* Camera, AActor* Actor, float
 	if (RequestedOverlaps.bEnemies) {
 		ADiplosimGameModeBase* gamemode = Camera->GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>();
 
-		actorsToCheck.Append(gamemode->Enemies);
+		for (FEnemies enemyStruct : gamemode->Enemies)
+			actorsToCheck.Append(enemyStruct.Enemies);
 		actorsToCheck.Append(gamemode->Snakes);
 
 		if (RequestedOverlaps.bBuildings)

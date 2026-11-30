@@ -351,16 +351,16 @@ struct FAttackData
 	GENERATED_USTRUCT_BODY()
 
 	UPROPERTY()
-	TArray<FString> ActorNames;
+		TArray<FString> ActorNames;
 
 	UPROPERTY()
-	TSubclassOf<class AProjectile> ProjectileClass;
+		TSubclassOf<class AProjectile> ProjectileClass;
 
 	UPROPERTY()
-	float AttackTimer;
+		float AttackTimer;
 
 	UPROPERTY()
-	bool bShowMercy;
+		bool bShowMercy;
 
 	FAttackData()
 	{
@@ -835,6 +835,23 @@ struct FWaveData
 };
 
 USTRUCT()
+struct FEnemyData
+{
+	GENERATED_USTRUCT_BODY()
+
+	UPROPERTY()
+		EEnemyTypes Type;
+
+	UPROPERTY()
+		TArray<FString> EnemyNames;
+
+	FEnemyData()
+	{
+		Type = EEnemyTypes::Wisp;
+	}
+};
+
+USTRUCT()
 struct FGamemodeData
 {
 	GENERATED_USTRUCT_BODY()
@@ -843,7 +860,7 @@ struct FGamemodeData
 		TArray<FWaveData> WaveData;
 
 	UPROPERTY()
-		TArray<FString> EnemyNames;
+		TArray<FEnemyData> EnemyData;
 
 	UPROPERTY()
 		TArray<FString> SnakeNames;

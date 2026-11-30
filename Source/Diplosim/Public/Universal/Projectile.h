@@ -60,7 +60,9 @@ public:
 	UPROPERTY()
 		FRotator RotationAmount;
 
-	void SpawnNiagaraSystems(AActor* Launcher);
+	void SetOwnerAndColour(AActor* Launcher);
+
+	void SpawnNiagaraSystems(bool bColourTrail = false);
 
 	void SetRotationAmount(FRotator Rotation);
 
@@ -72,4 +74,6 @@ private:
 	void HitActor(class ACamera* Camera, AActor* Actor);
 
 	FRotator CurrentRotation;
+
+	FLinearColor* Colour;
 };

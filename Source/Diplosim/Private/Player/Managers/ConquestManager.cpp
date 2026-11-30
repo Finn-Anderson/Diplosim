@@ -290,7 +290,8 @@ void UConquestManager::CalculateAIFighting()
 			ais.Append(faction.Rebels);
 		}
 
-		ais.Append(gamemode->Enemies);
+		for (FEnemies enemyStruct : gamemode->Enemies)
+			ais.Append(enemyStruct.Enemies);
 		ais.Append(gamemode->Snakes);
 
 		MaxCounter = FMath::CeilToInt32(ais.Num() / 100.0f);
@@ -319,7 +320,7 @@ void UConquestManager::CalculateAIFighting()
 					FFactionStruct* faction = GetFaction("", ai);
 
 					FOverlapsStruct requestedOverlaps;
-					if (gamemode->Enemies.Contains(ai) || gamemode->Snakes.Contains(ai))
+					if (gamemode->IsEnemy(ai))
 						requestedOverlaps.GetEnemyEnemies();
 					else if (faction == nullptr)
 						continue;

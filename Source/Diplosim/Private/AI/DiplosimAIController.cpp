@@ -70,7 +70,7 @@ void UDiplosimAIController::DefaultAction()
 		if (IsValid(citizen->BuildingComponent->Employment) && citizen->BuildingComponent->Employment->bEmergency) {
 			AIMoveTo(citizen->BuildingComponent->Employment);
 		}
-		else if (!GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>()->Enemies.IsEmpty()) {
+		else if (!GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>()->bEnemiesAllDead()) {
 			ERaidPolicy raidPolicy = Camera->PoliticsManager->GetRaidPolicyStatus(citizen);
 
 			if (raidPolicy != ERaidPolicy::Default) {
@@ -681,7 +681,7 @@ void UDiplosimAIController::RecalculateMovement(AActor* Actor)
 	if (FVector::Dist(currentLoc, navLoc) < AI->GetReach())
 		return;
 
-	if (GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>()->Enemies.Contains(AI) || AI->Camera->ConquestManager->GetFaction("", AI)->Rebels.Contains(AI))
+	if (GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>()->DoesEnemiesContainAI(AI).Key || AI->Camera->ConquestManager->GetFaction("", AI)->Rebels.Contains(AI))
 		AI->MoveToBroch();
 	else
 		AIMoveTo(Actor, navLoc, MoveRequest.GetGoalInstance());

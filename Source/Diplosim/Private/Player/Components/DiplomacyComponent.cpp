@@ -393,11 +393,9 @@ int32 UDiplomacyComponent::GetStrengthScore(FFactionStruct Faction)
 	for (ACitizen* citizen : Faction.Rebels)
 		value -= (citizen->HealthComponent->GetHealth() + citizen->AttackComponent->Damage);
 
-	if (!gamemode->Enemies.IsEmpty()) {
-		AAI* enemy = gamemode->Enemies[0];
-
-		value -= (gamemode->Enemies.Num() * enemy->HealthComponent->GetHealth() + gamemode->Enemies.Num() * enemy->AttackComponent->Damage);
-	}
+	for (FEnemies enemyStruct : gamemode->Enemies)
+		for (AAI* enemy : enemyStruct.Enemies)
+			value -= (enemy->HealthComponent->GetHealth() + enemy->AttackComponent->Damage);
 
 	return value;
 }

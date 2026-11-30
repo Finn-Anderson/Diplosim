@@ -79,7 +79,7 @@ public:
 
 	void CalculateAmbientVolume(class UAudioComponent* AudioComponent, float Volume, FVector ClosestPoint, bool bIgnoreZ);
 
-	TArray<class USoundBase*> GetResourceSounds(AResource* Resource);
+	TArray<class USoundBase*> GetResourceSounds(class AResource* Resource);
 
 private:
 	FCriticalSection AmbientLock;

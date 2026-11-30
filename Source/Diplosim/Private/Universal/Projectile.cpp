@@ -9,6 +9,7 @@
 
 #include "AI/AI.h"
 #include "AI/AIMovementComponent.h"
+#include "AI/Enemy.h"
 #include "AI/Citizen/Citizen.h"
 #include "AI/Citizen/Components/HappinessComponent.h"
 #include "Buildings/Work/Defence/Tower.h"
@@ -55,6 +56,7 @@ AProjectile::AProjectile()
 
 	bExplode = false;
 	bDamageFallOff = true;
+	Colour = nullptr;
 
 	FactionName = "";
 	Timer = 0.0f;
@@ -88,26 +90,32 @@ void AProjectile::Tick(float DeltaTime)
 		Destroy();
 }
 
-void AProjectile::SpawnNiagaraSystems(AActor* Launcher)
+void AProjectile::SetOwnerAndColour(AActor* Launcher)
 {
 	SetOwner(Launcher);
 
+	if (GetOwner()->IsA<ATower>())
+		Colour = &Cast<ATower>(GetOwner())->ChosenColour;
+	else if (GetOwner()->IsA<AEnemy>())
+		Colour = &Cast<AEnemy>(GetOwner())->Colour;
+}
+
+void AProjectile::SpawnNiagaraSystems(bool bColourTrail)
+{
 	UNiagaraComponent* trail = nullptr;
 
 	if (TrailSystem)
 		trail = UNiagaraFunctionLibrary::SpawnSystemAttached(TrailSystem, ProjectileMesh, FName("Trail1"), FVector(0.0f), FRotator(0.0f), EAttachLocation::Type::KeepRelativeOffset, true);
 
-	if (!Launcher->IsA<ATower>())
+	if (Colour == nullptr)
 		return;
 
-	FLinearColor colour = Cast<ATower>(Launcher)->ChosenColour;
+	ProjectileMesh->SetCustomPrimitiveDataFloat(0, Colour->R);
+	ProjectileMesh->SetCustomPrimitiveDataFloat(1, Colour->G);
+	ProjectileMesh->SetCustomPrimitiveDataFloat(2, Colour->B);
 
-	ProjectileMesh->SetCustomPrimitiveDataFloat(0, colour.R);
-	ProjectileMesh->SetCustomPrimitiveDataFloat(1, colour.G);
-	ProjectileMesh->SetCustomPrimitiveDataFloat(2, colour.B);
-
-	if (TrailSystem)
-		trail->SetVariableLinearColor(TEXT("Colour"), colour);
+	if (TrailSystem && bColourTrail)
+		trail->SetVariableLinearColor(TEXT("Colour"), *Colour);
 }
 
 void AProjectile::SetRotationAmount(FRotator Rotation)
@@ -153,8 +161,8 @@ void AProjectile::Explode(ACamera* Camera)
 	}
 
 	UNiagaraComponent* explosion = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), ExplosionSystem, GetActorLocation());
-	if (GetOwner()->IsA<ATower>())
-		explosion->SetVariableLinearColor(TEXT("Colour"), Cast<ATower>(GetOwner())->ChosenColour);
+	if (Colour != nullptr)
+		explosion->SetVariableLinearColor(TEXT("Colour"), *Colour);
 
 	explosion->SetVariableFloat(TEXT("Scale"), ProjectileMesh->GetRelativeScale3D().X);
 

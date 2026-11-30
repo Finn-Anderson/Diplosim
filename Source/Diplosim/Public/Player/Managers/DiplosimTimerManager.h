@@ -47,6 +47,9 @@ struct FTimerParameterStruct
 		EAttendStatus AttendStatus;
 
 	UPROPERTY()
+		EEnemyTypes EnemyType;
+
+	UPROPERTY()
 		TSubclassOf<AResource> Resource;
 
 	FTimerParameterStruct()
@@ -61,6 +64,7 @@ struct FTimerParameterStruct
 		ID = FGuid();
 		Bill = FLawStruct();
 		AttendStatus = EAttendStatus::Neutral;
+		EnemyType = EEnemyTypes::Wisp;
 		Resource = nullptr;
 	}
 };
@@ -202,6 +206,8 @@ public:
 			param.Bill = Value;
 		else if constexpr (std::is_same_v<T, EAttendStatus>)
 			param.AttendStatus = Value;
+		else if constexpr (std::is_same_v<T, EEnemyTypes>)
+			param.EnemyType = Value;
 		else if constexpr (std::is_same_v<T, TSubclassOf<AResource>>)
 			param.Resource;
 		else
@@ -240,6 +246,8 @@ private:
 			return Timer->Parameters[Index].Bill;
 		else if constexpr (std::is_same_v<T, EAttendStatus>)
 			return Timer->Parameters[Index].AttendStatus;
+		else if constexpr (std::is_same_v<T, EEnemyTypes>)
+			return Timer->Parameters[Index].EnemyType;
 		else if constexpr (std::is_same_v<T, TSubclassOf<AResource>>)
 			return Timer->Parameters[Index].Resource;
 		else
