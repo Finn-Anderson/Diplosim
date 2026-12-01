@@ -110,7 +110,7 @@ struct FEnemies
 		EEnemyTypes EnemyType;
 
 	UPROPERTY()
-		TArray<AAI*> Enemies;
+		TArray<class AAI*> Enemies;
 
 	FEnemies()
 	{
@@ -143,9 +143,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 		bool IsEnemy(AActor* Actor);
 
-	TTuple<bool, int32> DoesEnemiesContainAI(AAI* AI);
+	TTuple<bool, int32> DoesEnemiesContainAI(class AAI* AI);
 
-	TArray<AAI*> GetEnemiesWithType(EEnemyTypes Type);
+	TArray<class AAI*> GetEnemiesWithType(EEnemyTypes Type);
 
 	UFUNCTION()
 		void SpawnAllEnemies();
@@ -170,7 +170,13 @@ public:
 	void CheckWaveTimer();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
-		TSubclassOf<class AEnemy> EnemyClass;
+		TSubclassOf<class AEnemy> WispClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
+		TSubclassOf<class AEnemy> BlessedCrystalClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
+		TSubclassOf<class AEnemy> ChosenWispClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attack")
 		TSubclassOf<class UNavAreaBase> NavAreaThreat;

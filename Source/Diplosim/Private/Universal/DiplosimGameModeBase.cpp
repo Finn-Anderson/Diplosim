@@ -353,8 +353,10 @@ void ADiplosimGameModeBase::SpawnAllEnemies()
 			int32 chance = Camera->Stream.RandRange(1, 90 + FMath::RoundHalfFromZero(FMath::Clamp(diff / 50.0f * 10.0f, 0.0f, 10.0f)));
 
 			EEnemyTypes chosenType = EEnemyTypes::Wisp;
-			if (chance > 90)
+			if (chance > 90) {
 				chosenType = EEnemyTypes::ChosenWisp;
+				j += 4;
+			}
 			else if (chance > 50)
 				chosenType = EEnemyTypes::BlessedCrystal;
 
@@ -416,7 +418,13 @@ void ADiplosimGameModeBase::SpawnAtValidLocation(FLinearColor Colour, EEnemyType
 	FTransform transform;
 	transform.SetLocation(navLocation.Location);
 
-	AEnemy* enemy = GetWorld()->SpawnActor<AEnemy>(EnemyClass, FVector::Zero(), FRotator(0.0f), params);
+	TSubclassOf<AEnemy> enemyClass = WispClass;
+	if (EnemyType == EEnemyTypes::BlessedCrystal)
+		enemyClass = BlessedCrystalClass;
+	else if (EnemyType == EEnemyTypes::ChosenWisp)
+		enemyClass = ChosenWispClass;
+
+	AEnemy* enemy = GetWorld()->SpawnActor<AEnemy>(enemyClass, FVector::Zero(), FRotator(0.0f), params);
 	enemy->SetEnemyType(EnemyType);
 	enemy->MovementComponent->Transform = transform;
 	enemy->Colour = Colour;
