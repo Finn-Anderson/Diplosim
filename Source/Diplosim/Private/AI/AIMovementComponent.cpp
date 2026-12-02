@@ -3,6 +3,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 
 #include "AI/AI.h"
+#include "AI/Enemy.h"
 #include "AI/Clone.h"
 #include "AI/DiplosimAIController.h"
 #include "AI/Citizen/Citizen.h"
@@ -149,6 +150,9 @@ void UAIMovementComponent::ComputeCurrentAnimation(AActor* Goal, float DeltaTime
 	FTransform transform;
 	transform.SetLocation(FMath::Lerp(startLocation, endLocation, CurrentAnim.Alpha));
 	transform.SetRotation(FMath::Lerp(CurrentAnim.StartTransform.GetRotation(), CurrentAnim.EndTransform.GetRotation(), CurrentAnim.Alpha));
+
+	if ((AI->IsA<AEnemy>() && !Cast<ADiplosimGameModeBase>(GetWorld()->GetAuthGameMode())->IsSnakeFaction(AI)))
+		transform.SetLocation(transform.GetLocation() + FVector(0.0f, 0.0f, FMath::Sin(GetWorld()->GetTimeSeconds()) * 5.0f));
 
 	AIVisualiser->SetAnimationPoint(AI, transform, Instances);
 

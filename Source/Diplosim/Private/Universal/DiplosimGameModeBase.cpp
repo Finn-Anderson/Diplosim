@@ -113,6 +113,16 @@ TArray<AAI*> ADiplosimGameModeBase::GetEnemiesWithType(EEnemyTypes Type)
 	return Enemies[index].Enemies;
 }
 
+int32 ADiplosimGameModeBase::GetEnemiesAmount()
+{
+	int32 amount = 0;
+
+	for (FEnemies enemyStruct : Enemies)
+		amount += enemyStruct.Enemies.Num();
+
+	return amount;
+}
+
 void ADiplosimGameModeBase::EvaluateThreats()
 {
 	int32 num = -1;

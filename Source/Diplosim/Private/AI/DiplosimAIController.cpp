@@ -11,6 +11,7 @@
 #include "AI/AI.h"
 #include "AI/Enemy.h"
 #include "AI/AIMovementComponent.h"
+#include "AI/AISpawner.h"
 #include "AI/Citizen/Citizen.h"
 #include "AI/Citizen/Components/BuildingComponent.h"
 #include "Buildings/Building.h"
@@ -708,7 +709,7 @@ FVector UDiplosimAIController::GetActualLocation(AActor* Actor)
 	if (Actor->IsA<AAI>()) {
 		location = Cast<AAI>(Actor)->MovementComponent->Transform.GetLocation();
 	}
-	else if (Actor->IsA<ABuilding>()) {
+	else if (Actor->IsA<ABuilding>() || Actor->IsA<AAISpawner>()) {
 		UStaticMeshComponent* comp = Cast<UStaticMeshComponent>(Actor->GetRootComponent());
 
 		if (!comp)

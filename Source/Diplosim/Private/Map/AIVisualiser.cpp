@@ -314,20 +314,23 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 			HISMCitizen->SetCustomPrimitiveDataFloat(2, faction.FlagColour.B);
 		}
 
+		TMap<EEnemyTypes, int32> enemyNum;
 		TArray<AAI*> ais;
 		ais.Append(cs);
 		ais.Append(rebels);
 		ais.Append(clones);
-		for (FEnemies enemyStruct : gamemode->Enemies)
+		for (FEnemies enemyStruct : gamemode->Enemies) {
 			ais.Append(enemyStruct.Enemies);
+			enemyNum.Add(enemyStruct.EnemyType, enemyStruct.Enemies.Num());
+		}
 		ais.Append(gamemode->Snakes);
 		ais.Append(Camera->Grid->Birds);
 
-		MaxCounter = FMath::CeilToInt32(ais.Num() / 100.0f);
+		MaxCounter = FMath::CeilToInt32(ais.Num() / 50.0f);
 		Counter = 0;
 
 		for (int32 i = 0; i < MaxCounter; i++) {
-			Async(EAsyncExecution::TaskGraph, [this, Camera, ais, i, cs, rebels, clones, gamemode]() {
+			Async(EAsyncExecution::TaskGraph, [this, Camera, ais, i, cs, rebels, clones, enemyNum, gamemode]() {
 				if (Camera->SaveGameComponent->IsLoading()) {
 					Counter = MaxCounter;
 
@@ -395,10 +398,12 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 						else if (enemy->EnemyType == EEnemyTypes::BlessedCrystal) {
 							id = "BlessedCrystal";
 							ism = HISMBlessedCrystal;
+							index -= *enemyNum.Find(EEnemyTypes::Wisp);
 						}
 						else {
 							id = "ChosenWisp";
 							ism = HISMChosenWisp;
+							index -= (*enemyNum.Find(EEnemyTypes::Wisp) + *enemyNum.Find(EEnemyTypes::BlessedCrystal));
 						}
 
 						index -= (cs.Num() + rebels.Num() + clones.Num());
@@ -406,12 +411,12 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 					else if (gamemode->Snakes.Contains(ai)) {
 						id = "Snakes";
 						ism = HISMSnake;
-						index -= (cs.Num() + rebels.Num() + clones.Num() + gamemode->Enemies.Num());
+						index -= (cs.Num() + rebels.Num() + clones.Num() + *enemyNum.Find(EEnemyTypes::Wisp) + *enemyNum.Find(EEnemyTypes::BlessedCrystal) + *enemyNum.Find(EEnemyTypes::ChosenWisp));
 					}
 					else {
 						id = "Birds";
 						ism = HISMBird;
-						index -= (cs.Num() + rebels.Num() + clones.Num() + gamemode->Enemies.Num() + gamemode->Snakes.Num());
+						index -= (cs.Num() + rebels.Num() + clones.Num() + *enemyNum.Find(EEnemyTypes::Wisp) + *enemyNum.Find(EEnemyTypes::BlessedCrystal) + *enemyNum.Find(EEnemyTypes::ChosenWisp) + gamemode->Snakes.Num());
 					}
 
 					float deltaTime = FMath::Min(Camera->GetWorld()->GetTimeSeconds() - ai->MovementComponent->LastUpdatedTime, 1.0f);

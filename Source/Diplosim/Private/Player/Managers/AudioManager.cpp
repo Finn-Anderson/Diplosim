@@ -221,25 +221,17 @@ void UAudioManager::CalculateAmbientEnvironmentSound(bool bForce)
 		CalculateAmbientVolume(AmbientRainAudioComponent, volume, closestPoint, true);
 
 		// Lava
-		if (!Camera->Grid->bLava)
-			return;
-
 		closestPoint = FVector(100000000000.0f);
-		for (FTileStruct* tile : Camera->Grid->LavaTiles) {
-			FTransform t = Camera->Grid->GetTransform(tile);
-
-			if (FVector::Dist(t.GetLocation(), LastTransform.GetLocation()) > FVector::Dist(closestPoint, LastTransform.GetLocation()))
+		for (FVector location : Camera->Grid->LavaSpawnLocations) {
+			if (FVector::Dist(location, LastTransform.GetLocation()) > FVector::Dist(closestPoint, LastTransform.GetLocation()))
 				continue;
 
-			closestPoint = t.GetLocation();
+			closestPoint = location;
 		}
 
 		CalculateAmbientVolume(AmbientLavaAudioComponent, volume, closestPoint, false);
 
 		// Waterfall
-		if (!Camera->Grid->bLava)
-			return;
-
 		closestPoint = FVector(100000000000.0f);
 		for (const FVector& location : Camera->Grid->WaterfallSpawnLocations) {
 			if (FVector::Dist(location, LastTransform.GetLocation()) > FVector::Dist(closestPoint, LastTransform.GetLocation()))
@@ -281,7 +273,7 @@ void UAudioManager::CalculateAmbientVolume(UAudioComponent* AudioComponent, floa
 	else
 		d = FVector::Dist(LastTransform.GetLocation(), ClosestPoint);
 
-	float distance = FMath::Min(1.0f / FMath::Pow(FMath::LogX(300, d), 5), 1.0f);
+	float distance = FMath::Min(1.0f / FMath::Pow(FMath::LogX(200, d), 10) * 2.0f, 1.0f);
 	AudioComponent->SetVolumeMultiplier(distance * Volume);
 }
 

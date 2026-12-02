@@ -147,6 +147,8 @@ public:
 
 	TArray<class AAI*> GetEnemiesWithType(EEnemyTypes Type);
 
+	int32 GetEnemiesAmount();
+
 	UFUNCTION()
 		void SpawnAllEnemies();
 

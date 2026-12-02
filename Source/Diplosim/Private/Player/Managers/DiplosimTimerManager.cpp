@@ -279,6 +279,8 @@ void UDiplosimTimerManager::CallTimerFunction(FTimerStruct* Timer)
 			SET_TYPE(FGuid);
 			SET_TYPE(FLawStruct);
 			SET_TYPE(TSubclassOf<AResource>);
+			SET_TYPE(EAttendStatus);
+			SET_TYPE(EEnemyTypes);
 		}
 
 		count++;

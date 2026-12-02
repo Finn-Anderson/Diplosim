@@ -127,7 +127,7 @@ void UAttackComponent::PickTarget()
 		reach = ai->GetReach();
 
 	if (favoured == nullptr) {
-		if (IsValid(ai)) {
+		if (ai != nullptr) {
 			ai->MovementComponent->ActorToLookAt = nullptr;
 
 			ai->AIController->DefaultAction();
@@ -138,9 +138,9 @@ void UAttackComponent::PickTarget()
 		return;
 	}
 
-	if ((*ProjectileClass || ai->CanReach(favoured, reach)))
+	if (*ProjectileClass || ai->CanReach(favoured, reach))
 		Attack(favoured);
-	else if (CurrentTarget != favoured) {
+	else if (Camera->GetTargetActorLocation(CurrentTarget) != Camera->GetTargetActorLocation(favoured)) {
 		CurrentTarget = favoured;
 
 		ai->AIController->AIMoveTo(favoured);
@@ -156,11 +156,15 @@ AActor* UAttackComponent::GetFavouredActor(AActor* CurrentFavoured, AActor* Acto
 
 	if (CurrentFavoured->IsA<ABuilding>())
 		Cast<ABuilding>(CurrentFavoured)->BuildingMesh->GetClosestPointOnCollision(location, favouredLocation);
+	else if (CurrentFavoured->IsA<AAISpawner>())
+		Cast<AAISpawner>(CurrentFavoured)->SpawnerMesh->GetClosestPointOnCollision(location, favouredLocation);
 	else
 		favouredLocation = Cast<AAI>(CurrentFavoured)->MovementComponent->Transform.GetLocation();
 
 	if (Actor->IsA<ABuilding>())
 		Cast<ABuilding>(Actor)->BuildingMesh->GetClosestPointOnCollision(location, newLocation);
+	else if (Actor->IsA<AAISpawner>())
+		Cast<AAISpawner>(Actor)->SpawnerMesh->GetClosestPointOnCollision(location, newLocation);
 	else
 		newLocation = Cast<AAI>(Actor)->MovementComponent->Transform.GetLocation();
 
@@ -240,7 +244,7 @@ void UAttackComponent::Attack(AActor* Target)
 		ai->MovementComponent->ActorToLookAt = Target;
 	}
 
-	if ((GetOwner()->IsA<ABuilding>() && *ProjectileClass) || (!*ProjectileClass && GetOwner()->IsA<AEnemy>() && !Cast<ADiplosimGameModeBase>(GetWorld()->GetAuthGameMode())->IsSnakeFaction(GetOwner()))) {
+	if ((GetOwner()->IsA<ABuilding>() && *ProjectileClass) || (GetOwner()->IsA<AEnemy>() && !Cast<ADiplosimGameModeBase>(GetWorld()->GetAuthGameMode())->IsSnakeFaction(GetOwner()))) {
 		float time = AttackTime;
 
 		if (GetOwner()->IsA<AWall>()) {
@@ -316,8 +320,10 @@ void UAttackComponent::Throw()
 		AProjectile* projectile = GetWorld()->SpawnActor<AProjectile>(ProjectileClass, startLoc, velocity.Rotation());
 		projectile->SetOwnerAndColour(GetOwner());
 		projectile->SpawnNiagaraSystems(true);
-		projectile->FactionName = Camera->ConquestManager->GetFaction("", GetOwner())->Name;
 		projectile->ProjectileMovementComponent->Velocity = velocity;
+
+		FFactionStruct* faction = Camera->ConquestManager->GetFaction("", GetOwner());
+		projectile->FactionName = faction != nullptr ? faction->Name : "";
 	});
 }
 

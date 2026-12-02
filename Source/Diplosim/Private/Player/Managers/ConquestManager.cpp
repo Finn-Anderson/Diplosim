@@ -294,7 +294,7 @@ void UConquestManager::CalculateAIFighting()
 			ais.Append(enemyStruct.Enemies);
 		ais.Append(gamemode->Snakes);
 
-		MaxCounter = FMath::CeilToInt32(ais.Num() / 100.0f);
+		MaxCounter = FMath::CeilToInt32(ais.Num() / 50.0f);
 		Counter = 0;
 
 		for (int32 i = 0; i < MaxCounter; i++) {
