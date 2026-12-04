@@ -6,6 +6,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/WidgetComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "Camera/CameraShakeSourceComponent.h"
 
 #include "AI/Clone.h"
 #include "AI/Enemy.h"
@@ -99,7 +100,17 @@ int32 UDiplosimSaveGame::SaveGame(ACamera* Camera, int32 Index, FString ID)
 		for (FCameraShakeStruct shakeStruct : Camera->CameraShakeManager->GetCameraShakeSructs(actor)) {
 			FCameraShakeData shakeData;
 			shakeData.ID = shakeStruct.ID;
-			shakeData.CameraShakeClasses = Camera->CameraShakeManager->GetCameraShakeClasses(shakeStruct.ID, actor);
+			shakeData.Time = shakeStruct.Time;
+
+			for (const UCameraShakeSourceComponent* component : shakeStruct.Components) {
+				FCameraShakeComponentData componentData;
+				componentData.Class = component->CameraShake;
+				componentData.Location = component->GetComponentLocation();
+				componentData.InnerRadius = component->InnerAttenuationRadius;
+				componentData.OuterRadius = component->OuterAttenuationRadius;
+
+				shakeData.CameraShakeComponentData.Add(componentData);
+			}
 
 			actorData.Shakes.Add(shakeData);
 		}
@@ -1573,10 +1584,12 @@ void UDiplosimSaveGame::InitialiseObjects(ACamera* Camera, ADiplosimGameModeBase
 		InitialiseResources(Camera, ActorData, Saves[Index].ResourceData[ActorData.dataIndex], SavedData);
 	}
 
-	if (!ActorData.Shakes.IsEmpty())
-		for (const FCameraShakeData shakeData : ActorData.Shakes)
-			for (const TSubclassOf<UCameraShakeBase>& shakeClass : shakeData.CameraShakeClasses)
-				Camera->CameraShakeManager->CreateCameraShake(shakeData.ID, ActorData.Actor, shakeClass);
+	if (ActorData.Shakes.IsEmpty())
+		return;
+
+	for (const FCameraShakeData shakeData : ActorData.Shakes)
+		for (const FCameraShakeComponentData& componentData: shakeData.CameraShakeComponentData)
+			Camera->CameraShakeManager->CreateCameraShake(shakeData.ID, ActorData.Actor, componentData.Class, componentData.Location, componentData.InnerRadius, componentData.OuterRadius, 1.0f, shakeData.Time);
 }
 
 void UDiplosimSaveGame::InitialiseAI(ACamera* Camera, FActorSaveData& ActorData, FAIData& AIData, FActorSaveData SavedData)

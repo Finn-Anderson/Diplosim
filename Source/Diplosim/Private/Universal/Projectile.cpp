@@ -19,6 +19,7 @@
 #include "Map/Atmosphere/AtmosphereComponent.h"
 #include "Map/Atmosphere/NaturalDisasterComponent.h"
 #include "Player/Camera.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/AudioManager.h"
 #include "Player/Managers/ConquestManager.h"
 #include "Universal/AttackComponent.h"
@@ -168,7 +169,7 @@ void AProjectile::Explode(ACamera* Camera)
 
 	UGameplayStatics::PlaySoundAtLocation(GetWorld(), AudioComponent->GetSound(), GetActorLocation(), Camera->Settings->GetMasterVolume() * Camera->Settings->GetAmbientVolume());
 
-	UGameplayStatics::PlayWorldCameraShake(GetWorld(), Shake, GetActorLocation(), 0.0f, Radius * 6, 1.0f);
+	Camera->CameraShakeManager->CreateCameraShake("Explode" + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds()), nullptr, Shake, GetActorLocation(), 0.0f, Radius * 6);
 }
 
 void AProjectile::HitActor(ACamera* Camera, AActor* Actor)

@@ -1,6 +1,5 @@
 #include "Buildings/Work/Service/Trader.h"
 
-#include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "Components/Widget.h"
 #include "Components/WidgetComponent.h"
@@ -10,6 +9,7 @@
 #include "Map/Grid.h"
 #include "Map/Atmosphere/AtmosphereComponent.h"
 #include "Player/Camera.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/ResourceManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
 #include "Player/Managers/ConquestManager.h"
@@ -107,7 +107,7 @@ void ATrader::SubmitOrder()
 
 	ParticleComponent->Activate();
 
-	UGameplayStatics::PlayWorldCameraShake(GetWorld(), CannonShake, GetActorLocation(), 0.0f, 1000.0f, 1.0f);
+	Camera->CameraShakeManager->CreateCameraShake("SubmitOrder", this, CannonShake, GetActorLocation(), 0.0f, 1000.0f);
 
 	int32 money = 0;
 

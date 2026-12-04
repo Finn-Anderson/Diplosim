@@ -80,5 +80,8 @@ void AAISpawner::SpawnAI()
 
 void AAISpawner::ClearedNest(FFactionStruct* Faction)
 {
+	if (Faction == nullptr)
+		return;
+
 	Camera->ResourceManager->AddUniversalResource(Faction, Camera->ResourceManager->Money, Camera->Stream.RandRange(IncrementSpawned * 5, IncrementSpawned * 3 * 5));
 }

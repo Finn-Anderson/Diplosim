@@ -16,16 +16,20 @@ struct FCameraShakeStruct
 		AActor* Actor;
 
 	UPROPERTY()
-	TArray<class UCameraShakeSourceComponent*> Components;
+		TArray<class UCameraShakeSourceComponent*> Components;
 
 	UPROPERTY()
 		bool bClear;
+
+	UPROPERTY()
+		float Time;
 
 	FCameraShakeStruct()
 	{
 		ID = "";
 		Actor = nullptr;
 		bClear = false;
+		Time = 0.0f;
 	}
 
 	bool operator==(const FCameraShakeStruct& other) const
@@ -44,11 +48,9 @@ public:
 
 	void CameraShakeLoop(class ACamera* Camera, float DeltaTime);
 
-	void CreateCameraShake(FString ID, AActor* Actor, TSubclassOf<class UCameraShakeBase> CameraShakeClass, FVector Location);
+	void CreateCameraShake(FString ID, AActor* Actor, TSubclassOf<class UCameraShakeBase> CameraShakeClass, FVector Location, float InnerRadius, float OuterRadius, float Scale = 1.0f, float Time = 0.0f);
 
 	void RemoveCameraShakes(FString ID, AActor* Actor);
-
-	TArray<TSubclassOf<class UCameraShakeBase>> GetCameraShakeClasses(FString ID, AActor* Actor);
 
 	TArray<FCameraShakeStruct> GetCameraShakeSructs(AActor* Actor);
 

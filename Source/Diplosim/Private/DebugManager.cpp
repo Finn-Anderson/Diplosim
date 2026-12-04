@@ -205,10 +205,13 @@ void UDebugManager::DamageActor(int32 Amount)
 	if (IsValid(camera->FocusedCitizen))
 		actor = camera->FocusedCitizen;
 
-	if (!IsValid(actor) || (!actor->IsA<AAI>() && !actor->IsA<ABuilding>()))
+	if (!IsValid(actor))
 		return;
 
 	UHealthComponent* healthComp = actor->GetComponentByClass<UHealthComponent>();
+	if (!healthComp)
+		return;
+
 	healthComp->TakeHealth(Amount, camera);
 }
 

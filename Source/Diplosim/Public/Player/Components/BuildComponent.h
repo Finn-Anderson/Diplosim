@@ -57,6 +57,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
 		class USoundBase* PlaceSound;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera Shake")
+		TSubclassOf<class UCameraShakeBase> Shake;
+
 	void DisplayValidLocation();
 
 	void GetBuildLocationZ(class ABuilding* Building, FVector& Location);

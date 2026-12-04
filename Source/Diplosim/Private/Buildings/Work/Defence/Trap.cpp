@@ -1,13 +1,13 @@
 #include "Buildings/Work/Defence/Trap.h"
 
 #include "NiagaraComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "Components/DecalComponent.h"
 
 #include "AI/AI.h"
 #include "Map/Grid.h"
 #include "Map/AIVisualiser.h"
 #include "Player/Camera.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
 #include "Player/Managers/ConquestManager.h"
 #include "Universal/HealthComponent.h"
@@ -80,7 +80,7 @@ void ATrap::ActivateTrap()
 		healthComp->TakeHealth(dmg, this);
 	}
 
-	UGameplayStatics::PlayWorldCameraShake(GetWorld(), Shake, GetActorLocation(), 0.0f, 500.0f, 1.0f);
+	Camera->CameraShakeManager->CreateCameraShake("Trap", this, Shake, GetActorLocation(), 0.0f, 500.0f);
 
 	ParticleComponent->Activate();
 

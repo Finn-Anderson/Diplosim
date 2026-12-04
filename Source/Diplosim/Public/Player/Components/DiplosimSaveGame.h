@@ -1223,6 +1223,32 @@ struct FCameraData
 };
 
 USTRUCT()
+struct FCameraShakeComponentData
+{
+	GENERATED_USTRUCT_BODY()
+
+	UPROPERTY()
+		TSubclassOf<class UCameraShakeBase> Class;
+
+	UPROPERTY()
+		FVector Location;
+
+	UPROPERTY()
+		float InnerRadius;
+
+	UPROPERTY()
+		float OuterRadius;
+
+	FCameraShakeComponentData()
+	{
+		Class = nullptr;
+		Location = FVector::Zero();
+		InnerRadius = 0.0f;
+		OuterRadius = 0.0f;
+	}
+};
+
+USTRUCT()
 struct FCameraShakeData
 {
 	GENERATED_USTRUCT_BODY()
@@ -1231,11 +1257,15 @@ struct FCameraShakeData
 		FString ID;
 
 	UPROPERTY()
-		TArray<TSubclassOf<class UCameraShakeBase>> CameraShakeClasses;
+		TArray<FCameraShakeComponentData> CameraShakeComponentData;
+
+	UPROPERTY()
+		float Time;
 
 	FCameraShakeData()
 	{
 		ID = "";
+		Time = 0.0f;
 	}
 };
 

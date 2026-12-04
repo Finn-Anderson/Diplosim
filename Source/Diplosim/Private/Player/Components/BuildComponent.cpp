@@ -29,6 +29,7 @@
 #include "Map/Resources/Vegetation.h"
 #include "Player/Camera.h"
 #include "Player/Managers/AudioManager.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/ConstructionManager.h"
 #include "Player/Managers/ResourceManager.h"
 #include "Player/Managers/PoliceManager.h"
@@ -955,6 +956,15 @@ void UBuildComponent::Place(bool bQuick)
 
 		building->Build();
 
+		FVector origin, extent;
+		building->GetActorBounds(false, origin, extent);
+
+		FVector location = Camera->GetTargetActorLocation(building);
+		origin.Z = location.Z;
+
+		FVector dimensions = building->BuildingMesh->GetStaticMesh()->GetBounds().GetBox().GetSize();
+
+		Camera->CameraShakeManager->CreateCameraShake(building->GetName() + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds()), building, Shake, origin, 0.0f, 10000000.0f / (dimensions.X * dimensions.Y * dimensions.Z));
 		Camera->AudioManager->PlayAmbientSound(building->AmbientAudioComponent, PlaceSound);
 	}
 
