@@ -30,6 +30,7 @@
 #include "Player/Components/AIBuildComponent.h"
 #include "Player/Components/DiplomacyComponent.h"
 #include "Player/Managers/ResourceManager.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/ConstructionManager.h"
 #include "Player/Managers/CitizenManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
@@ -71,6 +72,8 @@ ACamera::ACamera()
 	CameraComponent->PostProcessSettings.AutoExposureMaxBrightness = 1.0f;
 
 	ResourceManager = CreateDefaultSubobject<UResourceManager>(TEXT("ResourceManager"));
+
+	CameraShakeManager = CreateDefaultSubobject<UCameraShakeManager>(TEXT("CameraShakeManager"));
 
 	ConstructionManager = CreateDefaultSubobject<UConstructionManager>(TEXT("ConstructionManager"));
 
@@ -248,6 +251,8 @@ void ACamera::Tick(float DeltaTime)
 
 			PoliticsManager->PoliticsLoop(&faction, DeltaTime);
 		}
+
+		CameraShakeManager->CameraShakeLoop(this, DeltaTime);
 
 		LoopCount += DeltaTime;
 

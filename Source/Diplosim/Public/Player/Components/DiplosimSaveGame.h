@@ -1223,6 +1223,23 @@ struct FCameraData
 };
 
 USTRUCT()
+struct FCameraShakeData
+{
+	GENERATED_USTRUCT_BODY()
+
+	UPROPERTY()
+		FString ID;
+
+	UPROPERTY()
+		TArray<TSubclassOf<class UCameraShakeBase>> CameraShakeClasses;
+
+	FCameraShakeData()
+	{
+		ID = "";
+	}
+};
+
+USTRUCT()
 struct FActorSaveData
 {
 	GENERATED_USTRUCT_BODY()
@@ -1243,6 +1260,9 @@ struct FActorSaveData
 
 	UPROPERTY()
 		TArray<FTimerStruct> SavedTimers;
+
+	UPROPERTY()
+		TArray<FCameraShakeData> Shakes;
 
 	FActorSaveData()
 	{

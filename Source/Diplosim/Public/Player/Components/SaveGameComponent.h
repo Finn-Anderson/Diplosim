@@ -21,7 +21,8 @@ enum class EAsyncLoop : uint8
 	BuildingRotation,
 	Faction,
 	Rain,
-	Wave
+	Wave,
+	CameraShake
 };
 
 USTRUCT()

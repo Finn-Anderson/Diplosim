@@ -198,6 +198,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Resource Manager")
 		class UResourceManager* ResourceManager;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera Shake Manager")
+		class UCameraShakeManager* CameraShakeManager;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Construction Manager")
 		class UConstructionManager* ConstructionManager;
 

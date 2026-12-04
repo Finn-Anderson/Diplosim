@@ -33,6 +33,7 @@
 #include "Map/AIVisualiser.h"
 #include "Player/Camera.h"
 #include "Player/Managers/AudioManager.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/CitizenManager.h"
 #include "Player/Managers/ConstructionManager.h"
 #include "Player/Managers/ConquestManager.h"
@@ -94,6 +95,14 @@ int32 UDiplosimSaveGame::SaveGame(ACamera* Camera, int32 Index, FString ID)
 		actorData.Name = actor->GetName();
 		actorData.Class = actor->GetClass();
 		actorData.Transform = actor->GetActorTransform();
+
+		for (FCameraShakeStruct shakeStruct : Camera->CameraShakeManager->GetCameraShakeSructs(actor)) {
+			FCameraShakeData shakeData;
+			shakeData.ID = shakeStruct.ID;
+			shakeData.CameraShakeClasses = Camera->CameraShakeManager->GetCameraShakeClasses(shakeStruct.ID, actor);
+
+			actorData.Shakes.Add(shakeData);
+		}
 
 		if (actor->IsA<AGrid>())
 			SaveWorld(actorData, actor, Index, potentialWetActors);
@@ -1563,6 +1572,11 @@ void UDiplosimSaveGame::InitialiseObjects(ACamera* Camera, ADiplosimGameModeBase
 	else if (ActorData.Actor->IsA<AResource>()) {
 		InitialiseResources(Camera, ActorData, Saves[Index].ResourceData[ActorData.dataIndex], SavedData);
 	}
+
+	if (!ActorData.Shakes.IsEmpty())
+		for (const FCameraShakeData shakeData : ActorData.Shakes)
+			for (const TSubclassOf<UCameraShakeBase>& shakeClass : shakeData.CameraShakeClasses)
+				Camera->CameraShakeManager->CreateCameraShake(shakeData.ID, ActorData.Actor, shakeClass);
 }
 
 void UDiplosimSaveGame::InitialiseAI(ACamera* Camera, FActorSaveData& ActorData, FAIData& AIData, FActorSaveData SavedData)
