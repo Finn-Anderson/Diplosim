@@ -84,7 +84,7 @@ void AProjectile::Tick(float DeltaTime)
 		OnHit(hit.GetActor(), hit.GetComponent(), hit.Item); 
 
 	if (IsValid(MovementShake))
-		UGameplayStatics::PlayWorldCameraShake(GetWorld(), MovementShake, GetActorLocation(), 0.0f, Radius, 1.0f);
+		UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetPawn<ACamera>()->CameraShakeManager->CreateCameraShake("MovementShake" + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds()) + GetName(), this, MovementShake, GetActorLocation(), 0.0f, Radius * 6);
 
 	Timer += DeltaTime;
 	if (Timer > 60.0f)
@@ -169,7 +169,7 @@ void AProjectile::Explode(ACamera* Camera)
 
 	UGameplayStatics::PlaySoundAtLocation(GetWorld(), AudioComponent->GetSound(), GetActorLocation(), Camera->Settings->GetMasterVolume() * Camera->Settings->GetAmbientVolume());
 
-	Camera->CameraShakeManager->CreateCameraShake("Explode" + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds()), nullptr, Shake, GetActorLocation(), 0.0f, Radius * 6);
+	Camera->CameraShakeManager->CreateCameraShake("Explode" + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds()) + GetName(), Camera->Grid, Shake, GetActorLocation(), 0.0f, Radius * 6);
 }
 
 void AProjectile::HitActor(ACamera* Camera, AActor* Actor)

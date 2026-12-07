@@ -21,6 +21,40 @@ struct FCitizenResourceStruct
 	}
 };
 
+USTRUCT()
+struct FAmbientSoundStruct
+{
+	GENERATED_USTRUCT_BODY()
+
+	UPROPERTY()
+		FString ID;
+
+	UPROPERTY()
+		AActor* Actor;
+
+	UPROPERTY()
+		TArray<class UAudioComponent*> Components;
+
+	UPROPERTY()
+		bool bClear;
+
+	UPROPERTY()
+		bool bLoop;
+
+	FAmbientSoundStruct()
+	{
+		ID = "";
+		Actor = nullptr;
+		bClear = false;
+		bLoop = false;
+	}
+
+	bool operator==(const FAmbientSoundStruct& other) const
+	{
+		return (other.ID == ID && other.Actor == Actor);
+	}
+};
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class DIPLOSIM_API UAudioManager : public UActorComponent
 {
@@ -67,7 +101,13 @@ public:
 	UPROPERTY()
 		class ACamera* Camera;
 
-	void PlayAmbientSound(class UAudioComponent* AudioComponent, class USoundBase* Sound, float Pitch = -1.0f);
+	TDoubleLinkedList<FAmbientSoundStruct> AmbientSoundComponents;
+
+	void AmbientSoundLoop(class ACamera* Camera, float DeltaTime);
+
+	void PlayAmbientSound(FString ID, AActor* Actor, class USoundBase* Sound, FVector Location, bool bLoop = false, float Pitch = -1.0f);
+
+	void StopAmbientSound(FString ID, AActor* Actor);
 
 	void PlayInteractSound(class USoundBase* Sound, float Pitch = 1.0f);
 
@@ -82,6 +122,9 @@ public:
 	TArray<class USoundBase*> GetResourceSounds(class AResource* Resource);
 
 private:
+	FCriticalSection AmbientSoundLoopLock;
+	FCriticalSection AmbientSoundLock;
+
 	FCriticalSection AmbientLock;
 	int32 Counter;
 

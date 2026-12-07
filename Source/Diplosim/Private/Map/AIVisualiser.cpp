@@ -625,7 +625,7 @@ void UAIVisualiser::SetInstanceTransform(UAIInstancedStaticMeshComponent* ISM, i
 {
 	FInstancedStaticMeshInstanceData& instanceData = ISM->PerInstanceSMData[Instance];
 
-	if (ISM == HISMCitizen) {
+	if (ISM->NumCustomDataFloats >= 8) {
 		int32 value = Instance * ISM->NumCustomDataFloats + 8;
 		float pitch = ISM->PerInstanceSMCustomData[value];
 		FRotator rotation = Transform.GetRotation().Rotator() + FRotator(pitch, 0.0f, 0.0f);

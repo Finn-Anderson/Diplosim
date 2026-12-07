@@ -12,6 +12,7 @@
 #include "Map/Atmosphere/Clouds.h"
 #include "Player/Camera.h"
 #include "Player/Components/CameraMovementComponent.h"
+#include "Player/Components/SaveGameComponent.h"
 #include "Universal/DiplosimUserSettings.h"
 
 UAudioManager::UAudioManager()
@@ -63,25 +64,106 @@ void UAudioManager::SetupAttachment(USceneComponent* SceneComponent)
 	MusicAudioComponent->SetupAttachment(SceneComponent);
 }
 
-void UAudioManager::PlayAmbientSound(UAudioComponent* AudioComponent, USoundBase* Sound, float Pitch)
+void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
 {
-	if (Sound == nullptr || Camera->Grid->Storage.IsEmpty())
+	if (AmbientSoundComponents.IsEmpty()) {
+		if (Camera->SaveGameComponent->IsLoading())
+			Camera->SaveGameComponent->LoadGameCallback(EAsyncLoop::CameraShake);
+
+		return;
+	}
+
+	Async(EAsyncExecution::TaskGraph, [this, Camera, DeltaTime]() {
+		FScopeTryLock loopLock(&AmbientSoundLoopLock);
+		if (!loopLock.IsLocked())
+			return;
+
+		if (Camera->SaveGameComponent->IsLoading()) {
+			Camera->SaveGameComponent->LoadGameCallback(EAsyncLoop::BuildingDeath);
+
+			return;
+		}
+
+		auto nextNode = AmbientSoundComponents.GetHead();
+		while (nextNode != nullptr) {
+			if (Camera->SaveGameComponent->IsLoading())
+				return;
+
+			auto currentNode = nextNode;
+			nextNode = currentNode->GetNextNode();
+
+			FAmbientSoundStruct& sound = currentNode->GetValue();
+			for (int32 i = sound.Components.Num() - 1; i > -1; i--) {
+				UAudioComponent* component = sound.Components[i];
+
+				if (sound.bClear || (!component->IsPlaying() && !sound.bLoop)) {
+					component->Stop();
+					component->DestroyComponent();
+
+					sound.Components.RemoveAt(i);
+
+					continue;
+				}
+
+				if (!component->IsPlaying())
+					component->Play();
+
+				FVector location = Camera->GetTargetActorLocation(sound.Actor);
+				if (location != FVector::Zero())
+					component->SetWorldLocation(location);
+			}
+
+			if (!sound.Components.IsEmpty())
+				continue;
+
+			FScopeLock lock(&AmbientSoundLock);
+			AmbientSoundComponents.RemoveNode(currentNode);
+		}
+		});
+}
+
+void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Sound, FVector Location, bool bLoop, float Pitch)
+{
+	FScopeLock lock(&AmbientSoundLock);
+
+	UAudioComponent* component = NewObject<UAudioComponent>(this, UAudioComponent::StaticClass(), *ID);
+	component->SetupAttachment(GetOwner()->GetRootComponent());
+	component->SetWorldLocation(Location);
+	component->RegisterComponent();
+	component->SetSound(Sound);
+	component->SetVolumeMultiplier(Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume());
+	component->SetPitchMultiplier(Pitch);
+	component->Play();
+
+	FAmbientSoundStruct soundStruct;
+	soundStruct.ID = ID;
+	soundStruct.Actor = Actor;
+
+	auto node = AmbientSoundComponents.FindNode(soundStruct);
+
+	if (node == nullptr) {
+		soundStruct.bLoop = bLoop;
+		soundStruct.Components.Add(component);
+		AmbientSoundComponents.AddTail(soundStruct);
+	}
+	else
+		node->GetValue().Components.Add(component);
+}
+
+void UAudioManager::StopAmbientSound(FString ID, AActor* Actor)
+{
+	FScopeLock lock(&AmbientSoundLock);
+
+	FAmbientSoundStruct soundStruct;
+	soundStruct.ID = ID;
+	soundStruct.Actor = Actor;
+
+	auto node = AmbientSoundComponents.FindNode(soundStruct);
+
+	if (node == nullptr)
 		return;
 
-	Async(EAsyncExecution::TaskGraphMainTick, [this, AudioComponent, Sound, Pitch]() {
-		float pitch = Pitch;
-
-		if (pitch == -1.0f)
-			pitch = Camera->Stream.FRandRange(0.8f, 1.2f);
-
-		if (IsValid(AudioComponent->GetOwner()) && AudioComponent->GetOwner()->IsA<AAI>())
-			AudioComponent->SetRelativeLocation(Cast<AAI>(AudioComponent->GetOwner())->MovementComponent->GetMovementTransform().GetLocation());
-
-		AudioComponent->SetSound(Sound);
-		AudioComponent->SetPitchMultiplier(pitch);
-		AudioComponent->SetVolumeMultiplier(Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume());
-		AudioComponent->Play();
-	});
+	node->GetValue().bClear = true;
 }
 
 void UAudioManager::PlayInteractSound(USoundBase* Sound, float Pitch)
