@@ -21,8 +21,6 @@ public:
 
 	void GenerateNDShakesAndSounds(FString Type, TArray<FVector> Points, float Range);
 
-	void SetNDSounds(float Dilation);
-
 	UFUNCTION()
 		void ClearNDShakesAndSounds(FString TypeAndTally);
 

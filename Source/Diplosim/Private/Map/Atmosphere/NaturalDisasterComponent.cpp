@@ -14,6 +14,7 @@
 #include "Map/Atmosphere/AtmosphereComponent.h"
 #include "Player/Camera.h"
 #include "Player/Managers/AudioManager.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/ConquestManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
 #include "Universal/Resource.h"
@@ -96,53 +97,18 @@ void UNaturalDisasterComponent::ResetDisasterChance()
 
 void UNaturalDisasterComponent::GenerateNDShakesAndSounds(FString Type, TArray<FVector> Points, float Range)
 {
-	int32 count = 0;
+	FString id = Type + FString::FromInt(DisasterTally);
+
 	for (const FVector& point : Points) {
-		UAudioComponent* audio = NewObject<UAudioComponent>(this, UAudioComponent::StaticClass(), FName("nd-audio-" + Type + FString::FromInt(DisasterTally) + "-" + FString::FromInt(count)));
-		audio->SetupAttachment(Grid->GetRootComponent());
-		audio->SetRelativeLocation(point);
-		Grid->Camera->AudioManager->PlayAmbientSound(audio, Sound, 1.0f);
-		if (Grid->Camera->CustomTimeDilation > 1.0f)
-			audio->SetPaused(true);
-
-		UCameraShakeSourceComponent* shake = NewObject<UCameraShakeSourceComponent>(this, UCameraShakeSourceComponent::StaticClass(), FName("nd-shake-" + Type + FString::FromInt(DisasterTally) + "-" + FString::FromInt(count)));
-		shake->SetupAttachment(Grid->GetRootComponent());
-		shake->SetRelativeLocation(point);
-		shake->InnerAttenuationRadius = Range;
-		shake->OuterAttenuationRadius = Range * 6;
-		shake->StartCameraShake(Type == "earthquake" ? EarthquakeShake : VolcanoShake, Range / 500.0f, ECameraShakePlaySpace::World);
-
-		count++;
-	}
-}
-
-void UNaturalDisasterComponent::SetNDSounds(float Dilation)
-{
-	TArray<UAudioComponent*> components;
-	Grid->GetComponents<UAudioComponent>(components);
-
-	for (UAudioComponent* component : components) {
-		if (!component->GetName().Contains("nd-audio"))
-			continue;
-
-		component->SetPaused(Dilation < 1.0f);
+		Grid->Camera->AudioManager->PlayAmbientSound(id, Grid, Sound, point);
+		Grid->Camera->CameraShakeManager->CreateCameraShake(id, Grid, Type == "earthquake" ? EarthquakeShake : VolcanoShake, point, 0.0f, 2000.0f, Range / 500.0f);
 	}
 }
 
 void UNaturalDisasterComponent::ClearNDShakesAndSounds(FString TypeAndTally)
 {
-	TArray<UActorComponent*> components;
-	Grid->GetComponents(components);
-
-	for (UActorComponent* component : components) {
-		if (!component->GetName().Contains("nd-") || !component->GetName().Contains(TypeAndTally))
-			continue;
-
-		if (component->IsA<UAudioComponent>())
-			Cast<UAudioComponent>(component)->SetPaused(true);
-
-		component->DestroyComponent();
-	}
+	Grid->Camera->AudioManager->StopAmbientSound(TypeAndTally, Grid);
+	Grid->Camera->CameraShakeManager->RemoveCameraShakes(TypeAndTally, Grid);
 
 	if (TypeAndTally.Contains("volcano"))
 		VolcanoMagnitude = 0.0f;

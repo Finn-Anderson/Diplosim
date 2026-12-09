@@ -41,12 +41,16 @@ struct FAmbientSoundStruct
 	UPROPERTY()
 		bool bLoop;
 
+	UPROPERTY()
+		float Time;
+
 	FAmbientSoundStruct()
 	{
 		ID = "";
 		Actor = nullptr;
 		bClear = false;
 		bLoop = false;
+		Time = 0.0f;
 	}
 
 	bool operator==(const FAmbientSoundStruct& other) const
@@ -105,9 +109,11 @@ public:
 
 	void AmbientSoundLoop(class ACamera* Camera, float DeltaTime);
 
-	void PlayAmbientSound(FString ID, AActor* Actor, class USoundBase* Sound, FVector Location, bool bLoop = false, float Pitch = -1.0f);
+	void PlayAmbientSound(FString ID, AActor* Actor, class USoundBase* Sound, FVector Location, bool bLoop = false, float Pitch = -1.0f, float StartTime = 0.0f);
 
 	void StopAmbientSound(FString ID, AActor* Actor);
+
+	TArray<FAmbientSoundStruct> GetAmbientSoundSructs(AActor* Actor);
 
 	void PlayInteractSound(class USoundBase* Sound, float Pitch = 1.0f);
 

@@ -7,6 +7,7 @@
 #include "Components/WidgetComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Camera/CameraShakeSourceComponent.h"
+#include "Components/AudioComponent.h"
 
 #include "AI/Clone.h"
 #include "AI/Enemy.h"
@@ -113,6 +114,24 @@ int32 UDiplosimSaveGame::SaveGame(ACamera* Camera, int32 Index, FString ID)
 			}
 
 			actorData.Shakes.Add(shakeData);
+		}
+
+		for (FAmbientSoundStruct soundStruct : Camera->AudioManager->GetAmbientSoundSructs(actor)) {
+			FAmbientSoundData soundData;
+			soundData.ID = soundStruct.ID;
+			soundData.bLoop = soundStruct.bLoop;
+			soundData.Time = soundStruct.Time;
+
+			for (const UAudioComponent* component : soundStruct.Components) {
+				FAudioComponentData componentData;
+				componentData.Class = component->Sound;
+				componentData.Location = component->GetComponentLocation();
+				componentData.Pitch = component->PitchMultiplier;
+
+				soundData.AmbientSoundComponentData.Add(componentData);
+			}
+
+			actorData.Sounds.Add(soundData);
 		}
 
 		if (actor->IsA<AGrid>())
@@ -1283,9 +1302,6 @@ void UDiplosimSaveGame::LoadCitizen(ACamera* Camera, FActorSaveData& ActorData, 
 	citizen->bSleep = AIData.CitizenData.bSleep;
 	citizen->HoursSleptToday = AIData.CitizenData.HoursSleptToday;
 
-	if (AIData.CitizenData.bConversing)
-		Camera->AudioManager->PlayAmbientSound(citizen->AmbientAudioComponent, Camera->CitizenManager->GetConversationSound(citizen), citizen->VoicePitch);
-
 	for (FGeneticsStruct& genetic : citizen->Genetics)
 		citizen->ApplyGeneticAffect(genetic);
 
@@ -1584,12 +1600,13 @@ void UDiplosimSaveGame::InitialiseObjects(ACamera* Camera, ADiplosimGameModeBase
 		InitialiseResources(Camera, ActorData, Saves[Index].ResourceData[ActorData.dataIndex], SavedData);
 	}
 
-	if (ActorData.Shakes.IsEmpty())
-		return;
-
 	for (const FCameraShakeData shakeData : ActorData.Shakes)
 		for (const FCameraShakeComponentData& componentData: shakeData.CameraShakeComponentData)
 			Camera->CameraShakeManager->CreateCameraShake(shakeData.ID, ActorData.Actor, componentData.Class, componentData.Location, componentData.InnerRadius, componentData.OuterRadius, 1.0f, shakeData.Time);
+
+	for (const FAmbientSoundData soundData : ActorData.Sounds)
+		for (const FAudioComponentData& componentData : soundData.AmbientSoundComponentData)
+			Camera->AudioManager->PlayAmbientSound(soundData.ID, ActorData.Actor, componentData.Class, componentData.Location, soundData.bLoop, componentData.Pitch, soundData.Time);
 }
 
 void UDiplosimSaveGame::InitialiseAI(ACamera* Camera, FActorSaveData& ActorData, FAIData& AIData, FActorSaveData SavedData)

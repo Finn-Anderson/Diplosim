@@ -34,9 +34,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health")
 		class UMaterial* OnHitEffect;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
-		class UAudioComponent* HitAudioComponent;
-
 	UPROPERTY()
 		bool bDead;
 

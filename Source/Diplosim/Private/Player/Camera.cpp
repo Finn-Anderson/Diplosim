@@ -240,6 +240,8 @@ void ACamera::Tick(float DeltaTime)
 	if (DeltaTime > 1.0f || (SaveGameComponent->Checklist.bLoad && SaveGameComponent->Checklist.bIsAllChecked()))
 		return;
 
+	AudioManager->AmbientSoundLoop(this, DeltaTime);
+
 	if (CustomTimeDilation <= 1.0f) {
 		Grid->AIVisualiser->MainLoop(this, DeltaTime);
 

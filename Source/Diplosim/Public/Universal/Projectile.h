@@ -21,9 +21,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 		class UProjectileMovementComponent* ProjectileMovementComponent;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
-		class UAudioComponent* AudioComponent;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 		class UNiagaraSystem* TrailSystem;
 
@@ -51,6 +48,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 		TMap<EHappinessType, int32> HappinessModifier;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+		class USoundBase* TravelSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+		class USoundBase* ExplodeSound;
+
 	UPROPERTY()
 		FString FactionName;
 
@@ -65,6 +68,9 @@ public:
 	void SpawnNiagaraSystems(bool bColourTrail = false);
 
 	void SetRotationAmount(FRotator Rotation);
+
+protected:
+	void BeginPlay() override;
 
 private:
 	void OnHit(AActor* Actor, UActorComponent* Component, int32 Instance);

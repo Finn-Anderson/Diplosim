@@ -1270,6 +1270,53 @@ struct FCameraShakeData
 };
 
 USTRUCT()
+struct FAudioComponentData
+{
+	GENERATED_USTRUCT_BODY()
+
+	UPROPERTY()
+		class USoundBase* Class;
+
+	UPROPERTY()
+		FVector Location;
+
+	UPROPERTY()
+		float Pitch;
+
+	FAudioComponentData()
+	{
+		Class = nullptr;
+		Location = FVector::Zero();
+		Pitch = 1.0f;
+	}
+};
+
+USTRUCT()
+struct FAmbientSoundData
+{
+	GENERATED_USTRUCT_BODY()
+
+	UPROPERTY()
+		FString ID;
+
+	UPROPERTY()
+		TArray<FAudioComponentData> AmbientSoundComponentData;
+
+	UPROPERTY()
+		bool bLoop;
+
+	UPROPERTY()
+		float Time;
+
+	FAmbientSoundData()
+	{
+		ID = "";
+		bLoop = false;
+		Time = 0.0f;
+	}
+};
+
+USTRUCT()
 struct FActorSaveData
 {
 	GENERATED_USTRUCT_BODY()
@@ -1293,6 +1340,9 @@ struct FActorSaveData
 
 	UPROPERTY()
 		TArray<FCameraShakeData> Shakes;
+
+	UPROPERTY()
+		TArray<FAmbientSoundData> Sounds;
 
 	FActorSaveData()
 	{

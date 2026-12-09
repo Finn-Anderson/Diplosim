@@ -96,6 +96,14 @@ void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
 			for (int32 i = sound.Components.Num() - 1; i > -1; i--) {
 				UAudioComponent* component = sound.Components[i];
 
+				if (Camera->CustomTimeDilation > 1.0f) {
+					component->SetPaused(true);
+
+					continue;
+				}
+				else if (component->bIsPaused)
+					component->SetPaused(false);
+
 				if (sound.bClear || (!component->IsPlaying() && !sound.bLoop)) {
 					component->Stop();
 					component->DestroyComponent();
@@ -113,6 +121,11 @@ void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
 					component->SetWorldLocation(location);
 			}
 
+			if (Camera->CustomTimeDilation > 1.0f)
+				continue;
+
+			sound.Time += DeltaTime;
+
 			if (!sound.Components.IsEmpty())
 				continue;
 
@@ -122,7 +135,7 @@ void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
 		});
 }
 
-void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Sound, FVector Location, bool bLoop, float Pitch)
+void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Sound, FVector Location, bool bLoop, float Pitch, float StartTime)
 {
 	FScopeLock lock(&AmbientSoundLock);
 
@@ -133,10 +146,10 @@ void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Soun
 	component->SetSound(Sound);
 	component->SetVolumeMultiplier(Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume());
 	component->SetPitchMultiplier(Pitch);
-	component->Play();
+	component->Play(StartTime);
 
 	FAmbientSoundStruct soundStruct;
-	soundStruct.ID = ID;
+	soundStruct.ID = ID + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds());
 	soundStruct.Actor = Actor;
 
 	auto node = AmbientSoundComponents.FindNode(soundStruct);
@@ -164,6 +177,20 @@ void UAudioManager::StopAmbientSound(FString ID, AActor* Actor)
 		return;
 
 	node->GetValue().bClear = true;
+}
+
+TArray<FAmbientSoundStruct> UAudioManager::GetAmbientSoundSructs(AActor* Actor)
+{
+	TArray<FAmbientSoundStruct> soundStructs;
+
+	for (const FAmbientSoundStruct soundStruct : AmbientSoundComponents) {
+		if (soundStruct.Actor != Actor || soundStruct.bClear)
+			continue;
+
+		soundStructs.Add(soundStruct);
+	}
+
+	return soundStructs;
 }
 
 void UAudioManager::PlayInteractSound(USoundBase* Sound, float Pitch)

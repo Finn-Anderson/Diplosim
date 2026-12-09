@@ -84,7 +84,7 @@ void UCameraShakeManager::CreateCameraShake(FString ID, AActor* Actor, TSubclass
 	component->OuterAttenuationRadius = FMath::Max(OuterRadius * Scale, 300.0f);
 
 	FCameraShakeStruct cameraShakeStruct;
-	cameraShakeStruct.ID = ID;
+	cameraShakeStruct.ID = ID + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds());
 	cameraShakeStruct.Actor = Actor;
 
 	auto node = CameraShakeComponents.FindNode(cameraShakeStruct);
@@ -119,7 +119,7 @@ TArray<FCameraShakeStruct> UCameraShakeManager::GetCameraShakeSructs(AActor* Act
 	TArray<FCameraShakeStruct> shakeStructs;
 
 	for (const FCameraShakeStruct shakeStruct : CameraShakeComponents) {
-		if (shakeStruct.Actor != Actor)
+		if (shakeStruct.Actor != Actor || shakeStruct.bClear)
 			continue;
 
 		shakeStructs.Add(shakeStruct);

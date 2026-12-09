@@ -46,12 +46,6 @@ AProjectile::AProjectile()
 	ProjectileMovementComponent->InitialSpeed = 600.0f;
     ProjectileMovementComponent->MaxSpeed = 600.0f;
 
-	AudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("AudioComponent"));
-	AudioComponent->SetupAttachment(ProjectileMesh);
-	AudioComponent->PitchModulationMin = 0.9f;
-	AudioComponent->PitchModulationMax = 1.1f;
-	AudioComponent->bAutoDestroy = false;
-
 	Damage = 10;
 	Radius = 150.0f;
 
@@ -63,6 +57,20 @@ AProjectile::AProjectile()
 	Timer = 0.0f;
 	RotationAmount = FRotator::ZeroRotator;
 	CurrentRotation = FRotator::ZeroRotator;
+}
+
+void AProjectile::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (TravelSound == nullptr)
+		return;
+
+	APlayerController* PController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	ACamera* camera = PController->GetPawn<ACamera>();
+
+	FString id = "Travel" + GetName();
+	camera->AudioManager->PlayAmbientSound(id, this, TravelSound, GetActorLocation(), true);
 }
 
 void AProjectile::Tick(float DeltaTime)
@@ -167,9 +175,9 @@ void AProjectile::Explode(ACamera* Camera)
 
 	explosion->SetVariableFloat(TEXT("Scale"), ProjectileMesh->GetRelativeScale3D().X);
 
-	UGameplayStatics::PlaySoundAtLocation(GetWorld(), AudioComponent->GetSound(), GetActorLocation(), Camera->Settings->GetMasterVolume() * Camera->Settings->GetAmbientVolume());
-
-	Camera->CameraShakeManager->CreateCameraShake("Explode" + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds()) + GetName(), Camera->Grid, Shake, GetActorLocation(), 0.0f, Radius * 6);
+	FString id = "Explode" + GetName();
+	Camera->AudioManager->PlayAmbientSound(id, Camera->Grid, ExplodeSound, GetActorLocation());
+	Camera->CameraShakeManager->CreateCameraShake(id, Camera->Grid, Shake, GetActorLocation(), 0.0f, Radius * 6);
 }
 
 void AProjectile::HitActor(ACamera* Camera, AActor* Actor)
@@ -188,12 +196,8 @@ void AProjectile::HitActor(ACamera* Camera, AActor* Actor)
 
 	UHealthComponent* healthComponent = Actor->GetComponentByClass<UHealthComponent>();
 
-	if (!healthComponent) {
-		if (Damage == 0)
-			Camera->AudioManager->PlayAmbientSound(healthComponent->HitAudioComponent, sound);
-
+	if (!healthComponent)
 		return;
-	}
 
 	if (Actor->IsA<ACitizen>())
 		for (auto& element : HappinessModifier)

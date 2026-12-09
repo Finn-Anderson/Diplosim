@@ -40,10 +40,6 @@
 UHealthComponent::UHealthComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false; 
-	
-	HitAudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("HitAudioComponent"));
-	HitAudioComponent->SetVolumeMultiplier(0.0f);
-	HitAudioComponent->bCanPlayMultipleInstances = true;
 
 	HealthMultiplier = 1.0f;
 	Health = MaxHealth = 0;
@@ -73,10 +69,10 @@ void UHealthComponent::TakeHealth(int32 Amount, AActor* Attacker, USoundBase* So
 {
 	FScopeLock lock(&HealthLock);
 
-	UAudioComponent* comp = HitAudioComponent;
+	AActor* actor = GetOwner();
 	if (Attacker->IsA<AEnemy>() && Sound == Cast<AEnemy>(Attacker)->AttackComponent->ZapSound)
-		comp = Cast<AEnemy>(Attacker)->HealthComponent->HitAudioComponent;
-	Camera->AudioManager->PlayAmbientSound(comp, Sound);
+		actor = Attacker;
+	Camera->AudioManager->PlayAmbientSound("TakeHealth" + actor->GetName(), actor, Sound, Camera->GetTargetActorLocation(GetOwner()));
 
 	ApplyDamageOverlay();
 
@@ -274,7 +270,7 @@ void UHealthComponent::Death(AActor* Attacker, bool bLoad)
 		});
 	}
 
-	Camera->AudioManager->PlayAmbientSound(HitAudioComponent, DeathSound);
+	Camera->AudioManager->PlayAmbientSound("Death" + actor->GetName(), actor, DeathSound, Camera->GetTargetActorLocation(actor));
 
 	if (bLoad)
 		return;
