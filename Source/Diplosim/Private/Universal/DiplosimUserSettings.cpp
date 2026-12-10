@@ -835,21 +835,7 @@ void UDiplosimUserSettings::UpdateAmbientVolume()
 	if (Camera == nullptr)
 		return;
 
-	for (FFactionStruct& faction : Camera->ConquestManager->Factions) {
-		for (ACitizen* citizen : faction.Citizens)
-			citizen->AmbientAudioComponent->SetVolumeMultiplier(GetAmbientVolume() * GetMasterVolume());
-
-		for (ABuilding* building : faction.Buildings)
-			building->AmbientAudioComponent->SetVolumeMultiplier(GetAmbientVolume() * GetMasterVolume());
-	}
-
-	TArray<UAudioComponent*> components;
-
-	Camera->Grid->GetComponents<UAudioComponent>(components);
-	for (UAudioComponent* component : components)
-		if (IsValid(component))
-			component->SetVolumeMultiplier(GetAmbientVolume() * GetMasterVolume());
-
+	Camera->AudioManager->SetAmbientSoundVolumes();
 	Camera->AudioManager->CalculateAmbientEnvironmentSound(true);
 }
 

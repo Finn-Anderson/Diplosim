@@ -602,9 +602,9 @@ void UCitizenManager::StartConversation(FFactionStruct* Faction, ACitizen* Citiz
 	else
 		Camera->TimerManager->CreateTimer(Citizen1->GetName() + "Interact", Camera, 6.0f, "Interact", params, false);
 
-	Camera->AudioManager->PlayAmbientSound(Citizen1->AmbientAudioComponent, convo1, Citizen1->VoicePitch);
+	Camera->AudioManager->PlayAmbientSound("Conversation", Citizen1, convo1, Citizen1->Camera->GetTargetActorLocation(Citizen1), true, false, Citizen1->VoicePitch);
 	if (!bArrest)
-		Camera->AudioManager->PlayAmbientSound(Citizen2->AmbientAudioComponent, convo2, Citizen2->VoicePitch);
+		Camera->AudioManager->PlayAmbientSound("Conversation", Citizen2, convo1, Citizen2->Camera->GetTargetActorLocation(Citizen2), true, false, Citizen2->VoicePitch);
 }
 
 void UCitizenManager::Interact(FFactionStruct Faction, ACitizen* Citizen1, ACitizen* Citizen2)

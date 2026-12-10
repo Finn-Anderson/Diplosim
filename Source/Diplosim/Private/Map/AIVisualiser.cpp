@@ -580,6 +580,9 @@ void UAIVisualiser::CalculateBuildingRotation(ACamera* Camera)
 
 			AResearch* building = RotatingBuildings[i];
 
+			if (building->TurretMesh->GetRelativeRotation() == FRotator(0.0f, building->PrevTurretTargetYaw, 0.0f))
+				Camera->AudioManager->PlayAmbientSound("Rotate" + building->GetName(), building, building->RotationSound, building->GetActorLocation(), true, true);
+
 			double alpha = FMath::Clamp((Camera->GetWorld()->GetTimeSeconds() - building->RotationTime) / 10.0f, 0.0f, 1.0f);
 			float pitch = FMath::Lerp(building->PrevTelescopeTargetPitch, building->TelescopeTargetPitch, alpha);
 			float yaw = FMath::Lerp(building->PrevTurretTargetYaw, building->TurretTargetYaw, alpha);
@@ -587,11 +590,8 @@ void UAIVisualiser::CalculateBuildingRotation(ACamera* Camera)
 			building->TurretMesh->SetRelativeRotation(FRotator(0.0f, yaw, 0.0f));
 			building->TelescopeMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, pitch));
 
-			if (!building->AmbientAudioComponent->IsPlaying())
-				Camera->AudioManager->PlayAmbientSound(building->AmbientAudioComponent, building->RotationSound);
-
 			if (alpha == 1.0f) {
-				Async(EAsyncExecution::TaskGraphMainTick, [building]() { building->AmbientAudioComponent->Stop(); });
+				Camera->AudioManager->StopAmbientSound("Rotate" + building->GetName(), building);
 				RotatingBuildings.RemoveAt(i);
 			}
 		}
@@ -707,8 +707,7 @@ void UAIVisualiser::SetHarvestVisuals(ACitizen* Citizen, AResource* Resource)
 
 	HarvestVisualCooldownTimer = 5.0f;
 
-	Citizen->AmbientAudioComponent->SetRelativeLocation(location);
-	Citizen->Camera->AudioManager->PlayAmbientSound(Citizen->AmbientAudioComponent, sound);
+	Citizen->Camera->AudioManager->PlayAmbientSound("Harvest" + Citizen->GetName(), Citizen, sound, location, false);
 }
 
 FVector UAIVisualiser::AddHarvestVisual(AAI* AI, FLinearColor Colour)

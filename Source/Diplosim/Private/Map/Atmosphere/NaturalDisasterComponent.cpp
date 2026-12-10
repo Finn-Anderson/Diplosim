@@ -100,7 +100,7 @@ void UNaturalDisasterComponent::GenerateNDShakesAndSounds(FString Type, TArray<F
 	FString id = Type + FString::FromInt(DisasterTally);
 
 	for (const FVector& point : Points) {
-		Grid->Camera->AudioManager->PlayAmbientSound(id, Grid, Sound, point);
+		Grid->Camera->AudioManager->PlayAmbientSound(id, Grid, Sound, point, false);
 		Grid->Camera->CameraShakeManager->CreateCameraShake(id, Grid, Type == "earthquake" ? EarthquakeShake : VolcanoShake, point, 0.0f, 2000.0f, Range / 500.0f);
 	}
 }

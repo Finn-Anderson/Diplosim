@@ -37,11 +37,6 @@
 
 ACitizen::ACitizen()
 {
-	AmbientAudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("AmbientAudioComponent"));
-	AmbientAudioComponent->SetupAttachment(RootComponent);
-	AmbientAudioComponent->SetVolumeMultiplier(0.0f);
-	AmbientAudioComponent->bCanPlayMultipleInstances = true;
-
 	BuildingComponent = CreateDefaultSubobject<UBuildingComponent>(TEXT("BuildingComponent"));
 
 	BioComponent = CreateDefaultSubobject<UBioComponent>(TEXT("BioComponent"));
@@ -813,7 +808,7 @@ void ACitizen::Snore(bool bCreate)
 	else {
 		int32 index = Camera->Stream.RandRange(0, Snores.Num() - 1);
 
-		Camera->AudioManager->PlayAmbientSound(AmbientAudioComponent, Snores[index]);
+		Camera->AudioManager->PlayAmbientSound("Snore", this, Snores[index], GetActorLocation(), true, false, VoicePitch);
 
 		Camera->TimerManager->UpdateTimerLength("Snore", this, time);
 	}

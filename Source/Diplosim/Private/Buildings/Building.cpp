@@ -78,13 +78,6 @@ ABuilding::ABuilding()
 	ParticleComponent->AutoAttachSocketName = "ParticleSocket";
 	ParticleComponent->bAutoActivate = false;
 
-	AmbientAudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("AmbientAudioComponent"));
-	AmbientAudioComponent->SetupAttachment(RootComponent);
-	AmbientAudioComponent->SetVolumeMultiplier(0.0f);
-	AmbientAudioComponent->bCanPlayMultipleInstances = true;
-	AmbientAudioComponent->PitchModulationMin = 0.9f;
-	AmbientAudioComponent->PitchModulationMax = 1.1f;
-
 	DecalComponent = CreateDefaultSubobject<UDecalComponent>("DecalComponent");
 	DecalComponent->SetupAttachment(RootComponent);
 	DecalComponent->DecalSize = FVector(1500.0f, 1500.0f, 1500.0f);
@@ -594,7 +587,7 @@ void ABuilding::DestroyBuilding(bool bCheckAbove, bool bMove)
 	UConstructionManager* cm = Camera->ConstructionManager;
 
 	if (cm->IsBeingConstructed(this, nullptr)) {
-		for (FItemStruct items : CostList) {
+		for (const FItemStruct& items : CostList) {
 			rm->AddUniversalResource(faction, items.Resource, items.Stored);
 
 			rm->TakeCommittedResource(faction, items.Resource, items.Amount - items.Stored);
@@ -603,7 +596,7 @@ void ABuilding::DestroyBuilding(bool bCheckAbove, bool bMove)
 		cm->RemoveBuilding(this);
 	}
 	else if (HealthComponent->GetHealth() > 0)
-		for (FItemStruct items : CostList)
+		for (const FItemStruct& items : CostList)
 			rm->AddUniversalResource(faction, items.Resource, items.Stored / 2.0f);
 
 	if (IsA(Camera->BuildComponent->FoundationClass)) {
@@ -613,7 +606,7 @@ void ABuilding::DestroyBuilding(bool bCheckAbove, bool bMove)
 			Camera->Grid->HISMRiver->PerInstanceSMCustomData[tile->Instance * 4] = 1.0f;
 	}
 
-	for (FItemStruct& item : Storage)
+	for (const FItemStruct& item : Storage)
 		rm->TakeLocalResource(item.Resource, this, item.Amount);
 
 	for (ACitizen* citizen : Inside) {
@@ -1222,7 +1215,7 @@ bool ABuilding::CheckInstant()
 
 bool ABuilding::CheckStored(ACitizen* Citizen, TArray<FItemStruct> Items)
 {
-	for (FItemStruct item : Items) {
+	for (const FItemStruct& item : Items) {
 		if (item.Stored == item.Amount + item.Use)
 			continue;
 
@@ -1242,7 +1235,7 @@ void ABuilding::CarryResources(ACitizen* Citizen, ABuilding* DeliverTo, TArray<F
 	TSubclassOf<AResource> resource = nullptr;
 	int32 stored = 0;
 
-	for (FItemStruct item : Storage) {
+	for (const FItemStruct& item : Storage) {
 		if (Items.Contains(item)) {
 			resource = item.Resource;
 
@@ -1255,7 +1248,7 @@ void ABuilding::CarryResources(ACitizen* Citizen, ABuilding* DeliverTo, TArray<F
 	if (capacity > stored)
 		capacity = stored;
 
-	for (FItemStruct item : Items) {
+	for (const FItemStruct& item : Items) {
 		if (resource == item.Resource) {
 			amount = FMath::Clamp(item.Amount - item.Stored, 0, capacity);
 

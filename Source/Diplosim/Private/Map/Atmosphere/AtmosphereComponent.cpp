@@ -1,6 +1,5 @@
 #include "Map/Atmosphere/AtmosphereComponent.h"
 
-#include "Kismet/GameplayStatics.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -476,7 +475,7 @@ void UAtmosphereComponent::SpawnLightning(FVector StartLocation, FVector EndLoca
 	lightning->Activate();
 
 	UDiplosimUserSettings* settings = UDiplosimUserSettings::GetDiplosimUserSettings();
-	UGameplayStatics::PlaySoundAtLocation(GetWorld(), LightningSound, EndLocation, settings->GetAmbientVolume() * settings->GetMasterVolume());
+	Grid->Camera->AudioManager->PlayAmbientSound("Lightning", Grid, LightningSound, EndLocation, false);
 
 	if (!bFire)
 		return;

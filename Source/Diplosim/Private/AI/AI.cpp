@@ -27,7 +27,6 @@ AAI::AAI()
 	RootComponent = RootSceneComponent;
 
 	HealthComponent = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComponent"));
-	HealthComponent->HitAudioComponent->SetupAttachment(RootComponent);
 
 	AttackComponent = CreateDefaultSubobject<UAttackComponent>(TEXT("AttackComponent"));
 

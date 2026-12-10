@@ -39,6 +39,9 @@ struct FAmbientSoundStruct
 		bool bClear;
 
 	UPROPERTY()
+		bool bFollowLocation;
+
+	UPROPERTY()
 		bool bLoop;
 
 	UPROPERTY()
@@ -49,6 +52,7 @@ struct FAmbientSoundStruct
 		ID = "";
 		Actor = nullptr;
 		bClear = false;
+		bFollowLocation = false;
 		bLoop = false;
 		Time = 0.0f;
 	}
@@ -107,11 +111,13 @@ public:
 
 	TDoubleLinkedList<FAmbientSoundStruct> AmbientSoundComponents;
 
-	void AmbientSoundLoop(class ACamera* Camera, float DeltaTime);
+	void AmbientSoundLoop(float DeltaTime);
 
-	void PlayAmbientSound(FString ID, AActor* Actor, class USoundBase* Sound, FVector Location, bool bLoop = false, float Pitch = -1.0f, float StartTime = 0.0f);
+	void PlayAmbientSound(FString ID, AActor* Actor, class USoundBase* Sound, FVector Location, bool bFollowLocation, bool bLoop = false, float Pitch = 1.0f, float StartTime = 0.0f);
 
 	void StopAmbientSound(FString ID, AActor* Actor);
+
+	void SetAmbientSoundVolumes();
 
 	TArray<FAmbientSoundStruct> GetAmbientSoundSructs(AActor* Actor);
 

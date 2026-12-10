@@ -240,7 +240,7 @@ void ACamera::Tick(float DeltaTime)
 	if (DeltaTime > 1.0f || (SaveGameComponent->Checklist.bLoad && SaveGameComponent->Checklist.bIsAllChecked()))
 		return;
 
-	AudioManager->AmbientSoundLoop(this, DeltaTime);
+	AudioManager->AmbientSoundLoop(DeltaTime);
 
 	if (CustomTimeDilation <= 1.0f) {
 		Grid->AIVisualiser->MainLoop(this, DeltaTime);
@@ -640,8 +640,6 @@ void ACamera::SetTimeDilation(float Dilation)
 	BuildComponent->SetComponentTickEnabled(false);
 	BuildComponent->SetComponentTickInterval(1.0f / 60.0f * Dilation);
 	BuildComponent->SetComponentTickEnabled(bEnabled);
-
-	Grid->AtmosphereComponent->NaturalDisasterComponent->SetNDSounds(Dilation);
 }
 
 void ACamera::DisplayInteractOnAI(AAI* AI)

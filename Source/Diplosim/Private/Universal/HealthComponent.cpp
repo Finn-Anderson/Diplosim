@@ -72,7 +72,7 @@ void UHealthComponent::TakeHealth(int32 Amount, AActor* Attacker, USoundBase* So
 	AActor* actor = GetOwner();
 	if (Attacker->IsA<AEnemy>() && Sound == Cast<AEnemy>(Attacker)->AttackComponent->ZapSound)
 		actor = Attacker;
-	Camera->AudioManager->PlayAmbientSound("TakeHealth" + actor->GetName(), actor, Sound, Camera->GetTargetActorLocation(GetOwner()));
+	Camera->AudioManager->PlayAmbientSound("TakeHealth", actor, Sound, Camera->GetTargetActorLocation(GetOwner()), true);
 
 	ApplyDamageOverlay();
 
@@ -270,7 +270,7 @@ void UHealthComponent::Death(AActor* Attacker, bool bLoad)
 		});
 	}
 
-	Camera->AudioManager->PlayAmbientSound("Death" + actor->GetName(), actor, DeathSound, Camera->GetTargetActorLocation(actor));
+	Camera->AudioManager->PlayAmbientSound("Death" + actor->GetName(), actor, DeathSound, Camera->GetTargetActorLocation(actor), false);
 
 	if (bLoad)
 		return;

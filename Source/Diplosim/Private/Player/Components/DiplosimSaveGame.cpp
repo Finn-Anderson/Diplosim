@@ -119,6 +119,7 @@ int32 UDiplosimSaveGame::SaveGame(ACamera* Camera, int32 Index, FString ID)
 		for (FAmbientSoundStruct soundStruct : Camera->AudioManager->GetAmbientSoundSructs(actor)) {
 			FAmbientSoundData soundData;
 			soundData.ID = soundStruct.ID;
+			soundData.bFollowLocation = soundStruct.bFollowLocation;
 			soundData.bLoop = soundStruct.bLoop;
 			soundData.Time = soundStruct.Time;
 
@@ -1606,7 +1607,7 @@ void UDiplosimSaveGame::InitialiseObjects(ACamera* Camera, ADiplosimGameModeBase
 
 	for (const FAmbientSoundData soundData : ActorData.Sounds)
 		for (const FAudioComponentData& componentData : soundData.AmbientSoundComponentData)
-			Camera->AudioManager->PlayAmbientSound(soundData.ID, ActorData.Actor, componentData.Class, componentData.Location, soundData.bLoop, componentData.Pitch, soundData.Time);
+			Camera->AudioManager->PlayAmbientSound(soundData.ID, ActorData.Actor, componentData.Class, componentData.Location, soundData.bFollowLocation, soundData.bLoop, componentData.Pitch, soundData.Time);
 }
 
 void UDiplosimSaveGame::InitialiseAI(ACamera* Camera, FActorSaveData& ActorData, FAIData& AIData, FActorSaveData SavedData)

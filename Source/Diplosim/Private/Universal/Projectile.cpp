@@ -70,7 +70,7 @@ void AProjectile::BeginPlay()
 	ACamera* camera = PController->GetPawn<ACamera>();
 
 	FString id = "Travel" + GetName();
-	camera->AudioManager->PlayAmbientSound(id, this, TravelSound, GetActorLocation(), true);
+	camera->AudioManager->PlayAmbientSound(id, this, TravelSound, GetActorLocation(), true, true);
 }
 
 void AProjectile::Tick(float DeltaTime)
@@ -176,7 +176,7 @@ void AProjectile::Explode(ACamera* Camera)
 	explosion->SetVariableFloat(TEXT("Scale"), ProjectileMesh->GetRelativeScale3D().X);
 
 	FString id = "Explode" + GetName();
-	Camera->AudioManager->PlayAmbientSound(id, Camera->Grid, ExplodeSound, GetActorLocation());
+	Camera->AudioManager->PlayAmbientSound(id, Camera->Grid, ExplodeSound, GetActorLocation(), false);
 	Camera->CameraShakeManager->CreateCameraShake(id, Camera->Grid, Shake, GetActorLocation(), 0.0f, Radius * 6);
 }
 

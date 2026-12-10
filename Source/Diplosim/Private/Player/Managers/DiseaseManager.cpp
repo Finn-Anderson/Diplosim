@@ -231,7 +231,7 @@ void UDiseaseManager::Injure(ACitizen* Citizen, int32 Odds)
 			Citizen->ApplyToMultiplier("Health", affect.Amount);
 	}
 
-	Citizen->Camera->AudioManager->PlayAmbientSound(Citizen->AmbientAudioComponent, InjureSound);
+	Citizen->Camera->AudioManager->PlayAmbientSound("Injure", Citizen, InjureSound, Citizen->Camera->GetTargetActorLocation(Citizen), true);
 }
 
 void UDiseaseManager::Cure(ACitizen* Healer, ACitizen* Citizen)

@@ -64,7 +64,7 @@ void UAudioManager::SetupAttachment(USceneComponent* SceneComponent)
 	MusicAudioComponent->SetupAttachment(SceneComponent);
 }
 
-void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
+void UAudioManager::AmbientSoundLoop(float DeltaTime)
 {
 	if (AmbientSoundComponents.IsEmpty()) {
 		if (Camera->SaveGameComponent->IsLoading())
@@ -73,7 +73,7 @@ void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
 		return;
 	}
 
-	Async(EAsyncExecution::TaskGraph, [this, Camera, DeltaTime]() {
+	Async(EAsyncExecution::TaskGraph, [this, DeltaTime]() {
 		FScopeTryLock loopLock(&AmbientSoundLoopLock);
 		if (!loopLock.IsLocked())
 			return;
@@ -116,9 +116,8 @@ void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
 				if (!component->IsPlaying())
 					component->Play();
 
-				FVector location = Camera->GetTargetActorLocation(sound.Actor);
-				if (location != FVector::Zero())
-					component->SetWorldLocation(location);
+				if (sound.bFollowLocation)
+					component->SetWorldLocation(Camera->GetTargetActorLocation(sound.Actor));
 			}
 
 			if (Camera->CustomTimeDilation > 1.0f)
@@ -135,7 +134,7 @@ void UAudioManager::AmbientSoundLoop(ACamera* Camera, float DeltaTime)
 		});
 }
 
-void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Sound, FVector Location, bool bLoop, float Pitch, float StartTime)
+void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Sound, FVector Location, bool bFollowLocation, bool bLoop, float Pitch, float StartTime)
 {
 	FScopeLock lock(&AmbientSoundLock);
 
@@ -145,17 +144,18 @@ void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Soun
 	component->RegisterComponent();
 	component->SetSound(Sound);
 	component->SetVolumeMultiplier(Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume());
-	component->SetPitchMultiplier(Pitch);
+	component->SetPitchMultiplier(Pitch * Camera->Stream.FRandRange(0.9f, 1.1f));
 	component->Play(StartTime);
 
 	FAmbientSoundStruct soundStruct;
-	soundStruct.ID = ID + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds());
+	soundStruct.ID = ID;
 	soundStruct.Actor = Actor;
 
 	auto node = AmbientSoundComponents.FindNode(soundStruct);
 
 	if (node == nullptr) {
 		soundStruct.bLoop = bLoop;
+		soundStruct.bFollowLocation = bFollowLocation;
 		soundStruct.Components.Add(component);
 		AmbientSoundComponents.AddTail(soundStruct);
 	}
@@ -179,8 +179,26 @@ void UAudioManager::StopAmbientSound(FString ID, AActor* Actor)
 	node->GetValue().bClear = true;
 }
 
+void UAudioManager::SetAmbientSoundVolumes()
+{
+	FScopeLock lock(&AmbientSoundLock);
+
+	float volume = Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume();
+
+	for (const FAmbientSoundStruct soundStruct : AmbientSoundComponents) {
+		for (UAudioComponent* component : soundStruct.Components) {
+			if (!component)
+				continue;
+
+			component->SetVolumeMultiplier(volume);
+		}
+	}
+}
+
 TArray<FAmbientSoundStruct> UAudioManager::GetAmbientSoundSructs(AActor* Actor)
 {
+	FScopeLock lock(&AmbientSoundLock);
+
 	TArray<FAmbientSoundStruct> soundStructs;
 
 	for (const FAmbientSoundStruct soundStruct : AmbientSoundComponents) {
@@ -331,7 +349,7 @@ void UAudioManager::CalculateAmbientEnvironmentSound(bool bForce)
 
 		// Lava
 		closestPoint = FVector(100000000000.0f);
-		for (FVector location : Camera->Grid->LavaSpawnLocations) {
+		for (const FVector& location : Camera->Grid->LavaSpawnLocations) {
 			if (FVector::Dist(location, LastTransform.GetLocation()) > FVector::Dist(closestPoint, LastTransform.GetLocation()))
 				continue;
 
@@ -372,6 +390,18 @@ void UAudioManager::ClearAmbientSound()
 	AmbientTreesAudioComponent->SetVolumeMultiplier(0.0f);
 	AmbientSeaAudioComponent->SetVolumeMultiplier(0.0f);
 	AmbientRainAudioComponent->SetVolumeMultiplier(0.0f);
+	AmbientLavaAudioComponent->SetVolumeMultiplier(0.0f);
+	AmbientWaterfallAudioComponent->SetVolumeMultiplier(0.0f);
+
+	FScopeLock lock(&AmbientSoundLock);
+	auto nextNode = AmbientSoundComponents.GetHead();
+	while (nextNode != nullptr) {
+		auto currentNode = nextNode;
+		nextNode = currentNode->GetNextNode();
+
+		FAmbientSoundStruct& sound = currentNode->GetValue();
+		StopAmbientSound(sound.ID, sound.Actor);
+	}
 }
 
 void UAudioManager::CalculateAmbientVolume(UAudioComponent* AudioComponent, float Volume, FVector ClosestPoint, bool bIgnoreZ)

@@ -125,9 +125,6 @@ public:
 		bool bSelected;
 
 	// Audio
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
-		class UAudioComponent* AmbientAudioComponent;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
 		class TArray<USoundBase*> NormalConversations;
 

@@ -41,7 +41,7 @@ void ABird::Chirp()
 {
 	USoundBase* sound = Chirps[Camera->Stream.RandRange(0, Chirps.Num() - 1)];
 
-	Camera->AudioManager->PlayAmbientSound(HealthComponent->HitAudioComponent, sound, VoicePitch);
+	Camera->AudioManager->PlayAmbientSound("Chirp", this, sound, GetActorLocation(), true, false, VoicePitch);
 
 	Camera->TimerManager->CreateTimer("Chirp", this, GetChirpTimer(), "Chirp", {}, false, true);
 }

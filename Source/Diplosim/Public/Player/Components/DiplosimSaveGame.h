@@ -1303,6 +1303,9 @@ struct FAmbientSoundData
 		TArray<FAudioComponentData> AmbientSoundComponentData;
 
 	UPROPERTY()
+		bool bFollowLocation;
+
+	UPROPERTY()
 		bool bLoop;
 
 	UPROPERTY()
@@ -1311,6 +1314,7 @@ struct FAmbientSoundData
 	FAmbientSoundData()
 	{
 		ID = "";
+		bFollowLocation = false;
 		bLoop = false;
 		Time = 0.0f;
 	}
