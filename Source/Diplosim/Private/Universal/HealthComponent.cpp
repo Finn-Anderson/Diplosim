@@ -270,6 +270,7 @@ void UHealthComponent::Death(AActor* Attacker, bool bLoad)
 		});
 	}
 
+	Camera->AudioManager->StopAmbientSound(actor);
 	Camera->AudioManager->PlayAmbientSound("Death" + actor->GetName(), actor, DeathSound, Camera->GetTargetActorLocation(actor), false);
 
 	if (bLoad)

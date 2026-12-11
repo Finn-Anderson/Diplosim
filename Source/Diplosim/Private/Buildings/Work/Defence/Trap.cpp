@@ -7,6 +7,7 @@
 #include "Map/Grid.h"
 #include "Map/AIVisualiser.h"
 #include "Player/Camera.h"
+#include "Player/Managers/AudioManager.h"
 #include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
 #include "Player/Managers/ConquestManager.h"
@@ -80,6 +81,7 @@ void ATrap::ActivateTrap()
 		healthComp->TakeHealth(dmg, this);
 	}
 
+	Camera->AudioManager->PlayAmbientSound("Trap", this, Sound, GetActorLocation(), false);
 	Camera->CameraShakeManager->CreateCameraShake("Trap", this, Shake, GetActorLocation(), 0.0f, 500.0f);
 
 	ParticleComponent->Activate();

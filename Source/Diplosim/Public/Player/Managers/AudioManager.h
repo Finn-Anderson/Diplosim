@@ -117,6 +117,8 @@ public:
 
 	void StopAmbientSound(FString ID, AActor* Actor);
 
+	void StopAmbientSound(AActor* Actor);
+
 	void SetAmbientSoundVolumes();
 
 	TArray<FAmbientSoundStruct> GetAmbientSoundSructs(AActor* Actor);

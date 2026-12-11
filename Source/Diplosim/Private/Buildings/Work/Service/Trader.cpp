@@ -9,6 +9,7 @@
 #include "Map/Grid.h"
 #include "Map/Atmosphere/AtmosphereComponent.h"
 #include "Player/Camera.h"
+#include "Player/Managers/AudioManager.h"
 #include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/ResourceManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
@@ -107,7 +108,9 @@ void ATrader::SubmitOrder()
 
 	ParticleComponent->Activate();
 
-	Camera->CameraShakeManager->CreateCameraShake("SubmitOrder", this, CannonShake, GetActorLocation(), 0.0f, 1000.0f);
+	FVector location = BuildingMesh->GetSocketLocation("ParticleSocket");
+	Camera->AudioManager->PlayAmbientSound("SubmitOrder", this, Sound, location, false);
+	Camera->CameraShakeManager->CreateCameraShake("SubmitOrder", this, CannonShake, location, 0.0f, 1000.0f);
 
 	int32 money = 0;
 

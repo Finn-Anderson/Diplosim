@@ -136,6 +136,9 @@ struct FSeedStruct
 		class UNiagaraSystem* NiagaraSystem;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Randomisation")
+		class USoundBase* Sound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Randomisation")
 		class UStaticMesh* WorkHat;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Randomisation")
@@ -264,6 +267,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
 		USoundBase* CitizenSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
+		USoundBase* Sound;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
 		TMap<FName, EAnim> AnimSockets;

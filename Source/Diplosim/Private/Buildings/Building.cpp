@@ -352,6 +352,7 @@ void ABuilding::SetSeed(int32 Seed)
 	bCanBuildOnBridge = Seeds[Seed].bCanBuildOnBridge;
 
 	ParticleComponent->SetAsset(Seeds[Seed].NiagaraSystem);
+	Sound = Seeds[Seed].Sound;
 
 	if (Seeds[Seed].Name != "") {
 		FString name = "";

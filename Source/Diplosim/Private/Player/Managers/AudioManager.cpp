@@ -179,6 +179,18 @@ void UAudioManager::StopAmbientSound(FString ID, AActor* Actor)
 	node->GetValue().bClear = true;
 }
 
+void UAudioManager::StopAmbientSound(AActor* Actor)
+{
+	FScopeLock lock(&AmbientSoundLock);
+
+	for (FAmbientSoundStruct& soundStruct : AmbientSoundComponents) {
+		if (soundStruct.Actor != Actor)
+			continue;
+
+		soundStruct.bClear = true;
+	}
+}
+
 void UAudioManager::SetAmbientSoundVolumes()
 {
 	FScopeLock lock(&AmbientSoundLock);
