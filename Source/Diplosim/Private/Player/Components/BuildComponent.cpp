@@ -964,8 +964,8 @@ void UBuildComponent::Place(bool bQuick)
 
 		FVector dimensions = building->BuildingMesh->GetStaticMesh()->GetBounds().GetBox().GetSize();
 
-		Camera->CameraShakeManager->CreateCameraShake("Place" + building->GetName(), building, Shake, origin, 0.0f, 10000000.0f / (dimensions.X * dimensions.Y * dimensions.Z));
-		Camera->AudioManager->PlayAmbientSound("Place" + building->GetName(), building, PlaceSound, building->GetActorLocation(), true);
+		Camera->CameraShakeManager->CreateCameraShake("Place" + building->GetName(), building, Shake, origin, false, 0.0f, 10000000.0f / (dimensions.X * dimensions.Y * dimensions.Z));
+		Camera->AudioManager->PlayAmbientSound("Place" + building->GetName(), building, PlaceSound, origin, false);
 	}
 
 	if (Camera->Start)

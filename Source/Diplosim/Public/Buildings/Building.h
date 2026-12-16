@@ -326,6 +326,9 @@ public:
 
 	virtual bool CheckInstant();
 
+	UFUNCTION(BlueprintCallable)
+		void SetNiagaraAudioCameraShake(class USoundBase* NiagaraSound, TSubclassOf<class UCameraShakeBase> NiagaraShake, FVector Location, bool bLocalSpace);
+
 	// Construct
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cost")
 		TArray<FItemStruct> CostList;

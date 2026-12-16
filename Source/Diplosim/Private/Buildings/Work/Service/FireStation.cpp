@@ -78,10 +78,7 @@ void AFireStation::PutOutFire(ABuilding* Building, ACitizen* Citizen)
 	faction->BuildingsOnFire.Remove(Building);
 
 	Camera->Grid->AtmosphereComponent->ClearFire(Building);
-
-	UNiagaraComponent* water = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), WaterSystem, Building->GetActorLocation(), Building->GetActorRotation());
-	UNiagaraFunctionLibrary::OverrideSystemUserVariableStaticMesh(water, "Static Mesh", Building->BuildingMesh->GetStaticMesh());
-	water->SetBoundsScale(10.0f);
+	Camera->Grid->AtmosphereComponent->CreateWaterComponent(WaterSystem, Building);
 
 	Camera->TimerManager->CreateTimer("RespondedToFire", Citizen, 5.0f, "DefaultAction", {}, false, true);
 }

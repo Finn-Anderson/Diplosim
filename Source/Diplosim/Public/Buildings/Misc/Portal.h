@@ -12,7 +12,5 @@ class DIPLOSIM_API APortal : public ABuilding
 public:
 	APortal();
 
-	virtual void OnBuilt() override;
-
 	virtual void Enter(class ACitizen* Citizen) override;
 };

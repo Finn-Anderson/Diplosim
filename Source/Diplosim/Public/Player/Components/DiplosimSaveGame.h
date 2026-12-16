@@ -63,6 +63,9 @@ struct FAtmosphereData
 	UPROPERTY()
 		FRotator MoonRotation;
 
+	UPROPERTY()
+		TMap<class UNiagaraSystem*, FString> WaterClasses;
+
 	FAtmosphereData()
 	{
 		WindRotation = FRotator::ZeroRotator;
@@ -1260,11 +1263,15 @@ struct FCameraShakeData
 		TArray<FCameraShakeComponentData> CameraShakeComponentData;
 
 	UPROPERTY()
+		bool bFollowLocation;
+
+	UPROPERTY()
 		float Time;
 
 	FCameraShakeData()
 	{
 		ID = "";
+		bFollowLocation = false;
 		Time = 0.0f;
 	}
 };

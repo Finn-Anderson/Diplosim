@@ -12,13 +12,6 @@ APortal::APortal()
 	
 }
 
-void APortal::OnBuilt()
-{
-	Super::OnBuilt();
-
-	Camera->AudioManager->PlayAmbientSound("Portal", this, Sound, GetActorLocation(), true, true);
-}
-
 void APortal::Enter(ACitizen* Citizen)
 {
 	AActor* linkedPortal = Citizen->AIController->MoveRequest.GetLinkedPortal();

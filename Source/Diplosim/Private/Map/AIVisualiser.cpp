@@ -1,7 +1,8 @@
 #include "Map/AIVisualiser.h"
 
 #include "Components/WidgetComponent.h"
-#include "Components/AudioComponent.h"
+#include "Components/SplineComponent.h"
+#include "Components/SplineMeshComponent.h"
 #include "NiagaraDataInterfaceArrayFunctionLibrary.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
@@ -79,6 +80,8 @@ UAIVisualiser::UAIVisualiser()
 	HarvestNiagaraComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("HarvestNiagaraComponent"));
 	HarvestNiagaraComponent->SetAutoActivate(false);
 
+	SplineComponent = CreateDefaultSubobject<USplineComponent>(TEXT("SplineComponent"));
+
 	HarvestVisualCooldownTimer = 0.0f;
 	MaxCounter = 10;
 	Counter = MaxCounter;
@@ -95,6 +98,8 @@ UAIVisualiser::UAIVisualiser()
 void UAIVisualiser::SetupAttachment(USceneComponent* RootComponent)
 {
 	AIContainer->SetupAttachment(RootComponent);
+
+	SplineComponent->SetupAttachment(AIContainer);
 
 	HISMCitizen->SetupAttachment(AIContainer);
 	HISMClone->SetupAttachment(AIContainer);
@@ -326,6 +331,9 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 		ais.Append(gamemode->Snakes);
 		ais.Append(Camera->Grid->Birds);
 
+		if (!ais.Contains(Camera->AttachedTo.Actor))
+			SetSplinePoints({});
+
 		MaxCounter = FMath::CeilToInt32(ais.Num() / 50.0f);
 		Counter = 0;
 
@@ -461,6 +469,14 @@ void UAIVisualiser::CalculateAIMovement(ACamera* Camera)
 					UpdateGradualVisuals(ism, ai, index, deltaTime, *instances.Find(id));
 
 					SetAIColour(ism, index, ai->Colour, *instances.Find(id));
+
+					if (Camera->AttachedTo.Actor == ai && Camera->AttachedTo.bAttachCamera) {
+						TArray<FVector> points;
+						points.Add(ai->MovementComponent->Transform.GetLocation());
+						points.Append(ai->MovementComponent->Points);
+
+						SetSplinePoints(points);
+					}
 				}
 
 				HISMCitizen->BatchUpdateTransforms(*instanceTransformsToUpdate.Find("Citizens"));
@@ -1075,4 +1091,55 @@ FHatsStruct* UAIVisualiser::GetCitizenHat(ACitizen* Citizen)
 bool UAIVisualiser::DoesCitizenHaveHat(ACitizen* Citizen)
 {
 	return GetCitizenHat(Citizen) != nullptr;
+}
+
+void UAIVisualiser::SetSplinePoints(TArray<FVector> Points)
+{
+	if (Points.IsEmpty() && SplineComponent->GetNumberOfSplinePoints() == 0)
+		return;
+
+	Async(EAsyncExecution::TaskGraphMainTick, [this, Points]() {
+		FScopeTryLock lock(&SpineLock);
+		if (!lock.IsLocked())
+			return;
+
+		TArray<FVector> points = Points;
+
+		for (FVector& point : points)
+			point.Z += 5.0f;
+
+		SplineComponent->ClearSplinePoints();
+
+		if (!points.IsEmpty())
+			SplineComponent->SetSplinePoints(points, ESplineCoordinateSpace::World);
+
+		int32 num = FMath::Max(SplineComponent->GetNumberOfSplinePoints() - 2, -1);
+
+		for (int32 i = SplineMeshComponents.Num() - 1; i > num; i--) {
+			SplineMeshComponents[i]->DestroyComponent();
+			SplineMeshComponents.RemoveAt(i);
+		}
+
+		for (int32 i = num; i > -1; i--) {
+			USplineMeshComponent* splineMeshComponent = nullptr;
+
+			if (SplineMeshComponents.Num() <= num) {
+				splineMeshComponent = NewObject<USplineMeshComponent>(this, USplineMeshComponent::StaticClass());
+				splineMeshComponent->SetMobility(EComponentMobility::Movable);
+				splineMeshComponent->SetStaticMesh(SplineStaticMesh);
+				splineMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				splineMeshComponent->RegisterComponent();
+
+				SplineMeshComponents.Add(splineMeshComponent);
+			}
+			else {
+				splineMeshComponent = SplineMeshComponents[i];
+			}
+
+			FVector point1, tangent1, point2, tangent2;
+			SplineComponent->GetLocationAndTangentAtSplinePoint(i, point1, tangent1, ESplineCoordinateSpace::World);
+			SplineComponent->GetLocationAndTangentAtSplinePoint(i + 1, point2, tangent2, ESplineCoordinateSpace::World);
+			splineMeshComponent->SetStartAndEnd(point1, tangent1, point2, tangent2);
+		}
+	});
 }

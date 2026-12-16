@@ -33,9 +33,13 @@
 #include "Buildings/Work/Service/Trader.h"
 #include "Buildings/Work/Service/Stockpile.h"
 #include "Map/Grid.h"
+#include "Map/AIVisualiser.h"
+#include "Map/AIInstancedStaticMeshComponent.h"
 #include "Map/Atmosphere/AtmosphereComponent.h"
 #include "Map/Resources/Vegetation.h"
 #include "Player/Camera.h"
+#include "Player/Managers/AudioManager.h"
+#include "Player/Managers/CameraShakeManager.h"
 #include "Player/Managers/ResourceManager.h"
 #include "Player/Managers/ConstructionManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
@@ -45,6 +49,7 @@
 #include "Player/Components/SaveGameComponent.h"
 #include "Universal/EggBasket.h"
 #include "Universal/HealthComponent.h"
+#include "Universal/DiplosimUserSettings.h"
 #include "DebugManager.h"
 
 ABuilding::ABuilding()
@@ -706,10 +711,17 @@ void ABuilding::OnBuilt()
 	FFactionStruct* faction = Camera->ConquestManager->GetFaction(FactionName);
 	faction->Buildings.Add(this);
 
-	if (bConstant && ParticleComponent->GetAsset() != nullptr)
-		ParticleComponent->Activate();
+	if (ParticleComponent->GetAsset() != nullptr) {
+		ParticleComponent->SetVariableFloat("Volume", Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume());
+
+		if (bConstant)
+			ParticleComponent->Activate();
+	}
 
 	SetLights(Camera->Grid->AtmosphereComponent->Calendar.Hour);
+
+	if (Sound && GetCapacity() == 0)
+		Camera->AudioManager->PlayAmbientSound(GetName(), this, Sound, BuildingMesh->DoesSocketExist("ParticleSocket") ? BuildingMesh->GetSocketLocation("ParticleSocket") : GetActorLocation(), true, true);
 
 	Camera->ResourceManager->UpdateResourceCapacityUI(this);
 }
@@ -1184,8 +1196,11 @@ void ABuilding::Leave(ACitizen* Citizen)
 	if (!bHideCitizen && index == INDEX_NONE)
 		return;
 
-	if (Camera->FocusedCitizen == Citizen)
-		Camera->Attach(Citizen);
+	if (Camera->FocusedCitizen == Citizen) {
+		auto info = Camera->Grid->AIVisualiser->GetAIHISM(Citizen);
+
+		Camera->Attach(Citizen, info.Key, info.Value);
+	}
 
 	FHitResult hit;
 
@@ -1212,6 +1227,17 @@ bool ABuilding::CheckInstant()
 		bInstantConstruction = true;
 
 	return bInstantConstruction;
+}
+
+void ABuilding::SetNiagaraAudioCameraShake(USoundBase* NiagaraSound, TSubclassOf<class UCameraShakeBase> NiagaraShake, FVector Location, bool bLocalSpace)
+{
+	FVector point = bLocalSpace ? GetActorLocation() + Location : Location;
+
+	if (NiagaraSound)
+		Camera->AudioManager->PlayAmbientSound("ParticleSound", this, NiagaraSound, point, false);
+
+	if (NiagaraShake)
+		Camera->CameraShakeManager->CreateCameraShake("ParticleShake", this, NiagaraShake, point, false, 0.0f, 1000.0f);
 }
 
 bool ABuilding::CheckStored(ACitizen* Citizen, TArray<FItemStruct> Items)

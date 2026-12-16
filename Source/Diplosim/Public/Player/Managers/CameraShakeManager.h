@@ -22,6 +22,9 @@ struct FCameraShakeStruct
 		bool bClear;
 
 	UPROPERTY()
+		bool bFollowLocation;
+
+	UPROPERTY()
 		float Time;
 
 	FCameraShakeStruct()
@@ -29,6 +32,7 @@ struct FCameraShakeStruct
 		ID = "";
 		Actor = nullptr;
 		bClear = false;
+		bFollowLocation = false;
 		Time = 0.0f;
 	}
 
@@ -48,7 +52,7 @@ public:
 
 	void CameraShakeLoop(class ACamera* Camera, float DeltaTime);
 
-	void CreateCameraShake(FString ID, AActor* Actor, TSubclassOf<class UCameraShakeBase> CameraShakeClass, FVector Location, float InnerRadius, float OuterRadius, float Scale = 1.0f, float Time = 0.0f);
+	void CreateCameraShake(FString ID, AActor* Actor, TSubclassOf<class UCameraShakeBase> CameraShakeClass, FVector Location, bool bFollowLocation, float InnerRadius, float OuterRadius, float Scale = 1.0f, float Time = 0.0f);
 
 	void RemoveCameraShakes(FString ID, AActor* Actor);
 

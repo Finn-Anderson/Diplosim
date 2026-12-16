@@ -311,7 +311,7 @@ void UEventsManager::GotoEvent(ACitizen* Citizen, FEventStruct* Event, FFactionS
 		ABuilding* building = Cast<ABuilding>(actor);
 		ACitizen* occupant = nullptr;
 
-		if (!Citizen->AIController->CanMoveTo(building->GetActorLocation()))
+		if (!Citizen->AIController->CanMoveTo(Citizen->AIController->GetActualLocation(building)))
 			continue;
 
 		bool bSpace = false;

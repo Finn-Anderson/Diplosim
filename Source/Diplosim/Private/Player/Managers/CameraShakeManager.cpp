@@ -46,16 +46,15 @@ void UCameraShakeManager::CameraShakeLoop(ACamera* Camera, float DeltaTime)
 
 				if (shake.bClear || (!duration.IsInfinite() && duration.Get() <= shake.Time)) {
 					component->StopAllCameraShakes(true);
-					component->DestroyComponent();
+					Async(EAsyncExecution::TaskGraphMainThread, [component]() { component->DestroyComponent(); });
 
 					shake.Components.RemoveAt(i);
 
 					continue;
 				}
 
-				FVector location = Camera->GetTargetActorLocation(shake.Actor);
-				if (location != FVector::Zero())
-					component->SetWorldLocation(location);
+				if (shake.bFollowLocation)
+					component->SetWorldLocation(Camera->GetTargetActorLocation(shake.Actor));
 			}
 
 			shake.Time += DeltaTime;
@@ -69,33 +68,36 @@ void UCameraShakeManager::CameraShakeLoop(ACamera* Camera, float DeltaTime)
 	});
 }
 
-void UCameraShakeManager::CreateCameraShake(FString ID, AActor* Actor, TSubclassOf<class UCameraShakeBase> CameraShakeClass, FVector Location, float InnerRadius, float OuterRadius, float Scale, float Time)
+void UCameraShakeManager::CreateCameraShake(FString ID, AActor* Actor, TSubclassOf<class UCameraShakeBase> CameraShakeClass, FVector Location, bool bFollowLocation, float InnerRadius, float OuterRadius, float Scale, float Time)
 {
-	FScopeLock lock(&CameraShakeLock);
+	Async(EAsyncExecution::TaskGraphMainThread, [this, ID, Actor, CameraShakeClass, Location, bFollowLocation, InnerRadius, OuterRadius, Scale, Time]() {
+		FScopeLock lock(&CameraShakeLock);
 
-	UCameraShakeSourceComponent* component = NewObject<UCameraShakeSourceComponent>(this, UCameraShakeSourceComponent::StaticClass(), *ID);
-	component->SetupAttachment(GetOwner()->GetRootComponent());
-	component->SetWorldLocation(Location);
-	component->RegisterComponent();
-	component->StartCameraShake(CameraShakeClass, 1.0f, ECameraShakePlaySpace::World);
-	component->CameraShake = CameraShakeClass;
-	component->Attenuation = ECameraShakeAttenuation::Quadratic;
-	component->InnerAttenuationRadius = InnerRadius * Scale;
-	component->OuterAttenuationRadius = FMath::Max(OuterRadius * Scale, 300.0f);
+		UCameraShakeSourceComponent* component = NewObject<UCameraShakeSourceComponent>(this, UCameraShakeSourceComponent::StaticClass(), *ID);
+		component->SetupAttachment(GetOwner()->GetRootComponent());
+		component->SetWorldLocation(Location);
+		component->RegisterComponent();
+		component->StartCameraShake(CameraShakeClass, 1.0f, ECameraShakePlaySpace::World);
+		component->CameraShake = CameraShakeClass;
+		component->Attenuation = ECameraShakeAttenuation::Quadratic;
+		component->InnerAttenuationRadius = InnerRadius * Scale;
+		component->OuterAttenuationRadius = FMath::Max(OuterRadius * Scale, 300.0f);
 
-	FCameraShakeStruct cameraShakeStruct;
-	cameraShakeStruct.ID = ID + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds());
-	cameraShakeStruct.Actor = Actor;
+		FCameraShakeStruct cameraShakeStruct;
+		cameraShakeStruct.ID = ID + FString::SanitizeFloat(GetWorld()->GetRealTimeSeconds());
+		cameraShakeStruct.Actor = Actor;
 
-	auto node = CameraShakeComponents.FindNode(cameraShakeStruct);
+		auto node = CameraShakeComponents.FindNode(cameraShakeStruct);
 
-	if (node == nullptr) {
-		cameraShakeStruct.Time = Time;
-		cameraShakeStruct.Components.Add(component);
-		CameraShakeComponents.AddTail(cameraShakeStruct);
-	}
-	else
-		node->GetValue().Components.Add(component);
+		if (node == nullptr) {
+			cameraShakeStruct.bFollowLocation = bFollowLocation;
+			cameraShakeStruct.Time = Time;
+			cameraShakeStruct.Components.Add(component);
+			CameraShakeComponents.AddTail(cameraShakeStruct);
+		}
+		else
+			node->GetValue().Components.Add(component);
+	});
 }
 
 void UCameraShakeManager::RemoveCameraShakes(FString ID, AActor* Actor)

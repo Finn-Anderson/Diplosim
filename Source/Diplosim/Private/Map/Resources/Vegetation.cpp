@@ -26,11 +26,8 @@ void AVegetation::YieldStatus(int32 Instance, int32 Yield)
 
 		return;
 	}
-	else if (Yield == 0) {
-		UNiagaraComponent* fireComp = Camera->Grid->AtmosphereComponent->GetFireComponent(this, Instance);
-		if (fireComp)
-			fireComp->Deactivate();
-	}
+	else if (Yield == 0)
+		Camera->Grid->AtmosphereComponent->ClearFire(this, Instance);
 
 	float scale = ResourceHISM->PerInstanceSMCustomData[Instance * ResourceHISM->NumCustomDataFloats + 8] / 10;
 

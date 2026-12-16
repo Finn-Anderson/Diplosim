@@ -9,7 +9,9 @@
 #include "AI/Citizen/Citizen.h"
 #include "Map/Grid.h"
 #include "Map/AIVisualiser.h"
+#include "Map/Atmosphere/AtmosphereComponent.h"
 #include "Player/Camera.h"
+#include "Player/Managers/AudioManager.h"
 #include "Player/Managers/ConquestManager.h"
 #include "Player/Managers/EventsManager.h"
 #include "Universal/HealthComponent.h"
@@ -92,7 +94,7 @@ void AFestival::OnBuilt()
 bool AFestival::CanHostFestival()
 {
 	if (FestivalMesh->GetStaticMesh() != nullptr)
-		return false;
+		return true;
 
 	FOverlapsStruct overlaps;
 	overlaps.bBuildings = true;
@@ -198,7 +200,11 @@ void AFestival::StartFestival(bool bFireFestival)
 		else
 			ParticleComponent->SetVariableStaticMesh("Fire Mesh", FestivalMesh->GetStaticMesh());
 
+		if (bFireFestival)
+			Camera->AudioManager->PlayAmbientSound("Festival", this, Camera->Grid->AtmosphereComponent->FireSound, GetActorLocation(), true, true);
+
 		FestivalMesh->SetRelativeScale3D(FVector(z));
+		ParticleComponent->SetVariableObject(TEXT("Callback"), this);
 		ParticleComponent->Activate();
 
 		SetActorTickEnabled(true);
@@ -212,6 +218,8 @@ void AFestival::StopFestival()
 
 		RemoveVisitor(Occupied[0].Citizen, visitor);
 	}
+
+	Camera->AudioManager->StopAmbientSound("Festival", this);
 
 	Async(EAsyncExecution::TaskGraphMainThread, [this]() {
 		FestivalMesh->SetStaticMesh(nullptr);

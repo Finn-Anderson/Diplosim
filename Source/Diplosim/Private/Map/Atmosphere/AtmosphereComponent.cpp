@@ -259,7 +259,7 @@ void UAtmosphereComponent::SetDisplayText(int32 Hour)
 
 int32 UAtmosphereComponent::GetTimeToCompleteDay()
 {
-	return 360 / (24 * FMath::Sqrt(FMath::Square(Grid->AtmosphereComponent->Speed) + FMath::Square(Grid->AtmosphereComponent->Speed)));
+	return 360 / (24 * FMath::Sqrt(FMath::Square(Speed) + FMath::Square(Speed)));
 }
 
 //
@@ -330,6 +330,8 @@ void UAtmosphereComponent::SetOnFire(AActor* Actor, int32 Instance, bool bLoad)
 		fire->SetVariableFloat("Lifetime", time);
 
 		fire->Activate();
+
+		Grid->Camera->AudioManager->PlayAmbientSound("Fire" + Actor->GetName() + FString::FromInt(Instance), Actor, FireSound, fire->GetComponentLocation(), true, true);
 	}
 }
 
@@ -380,15 +382,25 @@ UNiagaraComponent* UAtmosphereComponent::GetFireComponent(AActor* Actor, int32 I
 	return fireComp;
 }
 
-void UAtmosphereComponent::ClearFire(AActor* Actor)
+void UAtmosphereComponent::ClearFire(AActor* Actor, int32 Instance)
 {
-	UNiagaraComponent* fireComp = GetFireComponent(Actor);
+	UNiagaraComponent* fireComp = GetFireComponent(Actor, Instance);
 
 	if (!fireComp)
 		return;
 
 	fireComp->Deactivate();
+	Grid->Camera->AudioManager->StopAmbientSound("Fire" + Actor->GetName() + FString::FromInt(Instance), Grid);
 	Grid->Camera->TimerManager->RemoveTimer("Fire", Actor);
+}
+
+void UAtmosphereComponent::CreateWaterComponent(UNiagaraSystem* WaterSystem, AActor* Actor)
+{
+	UNiagaraComponent* water = UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), WaterSystem, Actor->GetActorLocation(), Actor->GetActorRotation());
+	UNiagaraFunctionLibrary::OverrideSystemUserVariableStaticMesh(water, "Static Mesh", Actor->GetComponentByClass<UStaticMeshComponent>()->GetStaticMesh());
+	water->SetBoundsScale(10.0f);
+
+	WaterComponents.Add(water, Actor);
 }
 
 //
@@ -487,10 +499,10 @@ void UAtmosphereComponent::SpawnLightning(FVector StartLocation, FVector EndLoca
 
 	if (GetWorld()->SweepMultiByChannel(hits, EndLocation, EndLocation + FVector(0.0f, 0.0f, 300.0f), FQuat(0.0f), ECC_Visibility, FCollisionShape::MakeBox(FVector(50.0f, 50.0f, 100.0f)), params)) {
 		for (const FHitResult& hit : hits) {
-			if (Grid->AtmosphereComponent->NaturalDisasterComponent->IsProtected(hit.GetActor()->GetActorLocation()))
+			if (NaturalDisasterComponent->IsProtected(hit.GetActor()->GetActorLocation()))
 				continue;
 
-			Grid->AtmosphereComponent->SetOnFire(hit.GetActor(), hit.Item);
+			SetOnFire(hit.GetActor(), hit.Item);
 		}
 	}
 }

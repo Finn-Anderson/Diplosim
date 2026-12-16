@@ -1,5 +1,6 @@
 #include "Player/Managers/AudioManager.h"
 
+#include "NiagaraComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/WidgetComponent.h"
@@ -13,6 +14,7 @@
 #include "Player/Camera.h"
 #include "Player/Components/CameraMovementComponent.h"
 #include "Player/Components/SaveGameComponent.h"
+#include "Player/Managers/ConquestManager.h"
 #include "Universal/DiplosimUserSettings.h"
 
 UAudioManager::UAudioManager()
@@ -106,7 +108,7 @@ void UAudioManager::AmbientSoundLoop(float DeltaTime)
 
 				if (sound.bClear || (!component->IsPlaying() && !sound.bLoop)) {
 					component->Stop();
-					component->DestroyComponent();
+					Async(EAsyncExecution::TaskGraphMainThread, [component]() { component->DestroyComponent(); });
 
 					sound.Components.RemoveAt(i);
 
@@ -136,31 +138,33 @@ void UAudioManager::AmbientSoundLoop(float DeltaTime)
 
 void UAudioManager::PlayAmbientSound(FString ID, AActor* Actor, USoundBase* Sound, FVector Location, bool bFollowLocation, bool bLoop, float Pitch, float StartTime)
 {
-	FScopeLock lock(&AmbientSoundLock);
+	Async(EAsyncExecution::TaskGraphMainThread, [this, ID, Actor, Sound, Location, bFollowLocation, bLoop, Pitch, StartTime]() {
+		FScopeLock lock(&AmbientSoundLock);
 
-	UAudioComponent* component = NewObject<UAudioComponent>(this, UAudioComponent::StaticClass(), *ID);
-	component->SetupAttachment(GetOwner()->GetRootComponent());
-	component->SetWorldLocation(Location);
-	component->RegisterComponent();
-	component->SetSound(Sound);
-	component->SetVolumeMultiplier(Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume());
-	component->SetPitchMultiplier(Pitch * Camera->Stream.FRandRange(0.9f, 1.1f));
-	component->Play(StartTime);
+		UAudioComponent* component = NewObject<UAudioComponent>(this, UAudioComponent::StaticClass(), *ID);
+		component->SetupAttachment(GetOwner()->GetRootComponent());
+		component->SetWorldLocation(Location);
+		component->RegisterComponent();
+		component->SetSound(Sound);
+		component->SetVolumeMultiplier(Camera->Settings->GetAmbientVolume() * Camera->Settings->GetMasterVolume());
+		component->SetPitchMultiplier(Pitch * Camera->Stream.FRandRange(0.9f, 1.1f));
+		component->Play(StartTime);
 
-	FAmbientSoundStruct soundStruct;
-	soundStruct.ID = ID;
-	soundStruct.Actor = Actor;
+		FAmbientSoundStruct soundStruct;
+		soundStruct.ID = ID;
+		soundStruct.Actor = Actor;
 
-	auto node = AmbientSoundComponents.FindNode(soundStruct);
+		auto node = AmbientSoundComponents.FindNode(soundStruct);
 
-	if (node == nullptr) {
-		soundStruct.bLoop = bLoop;
-		soundStruct.bFollowLocation = bFollowLocation;
-		soundStruct.Components.Add(component);
-		AmbientSoundComponents.AddTail(soundStruct);
-	}
-	else
-		node->GetValue().Components.Add(component);
+		if (node == nullptr) {
+			soundStruct.bLoop = bLoop;
+			soundStruct.bFollowLocation = bFollowLocation;
+			soundStruct.Components.Add(component);
+			AmbientSoundComponents.AddTail(soundStruct);
+		}
+		else
+			node->GetValue().Components.Add(component);
+	});
 }
 
 void UAudioManager::StopAmbientSound(FString ID, AActor* Actor)
@@ -355,6 +359,27 @@ void UAudioManager::CalculateAmbientEnvironmentSound(bool bForce)
 
 				closestPoint = t.GetLocation();
 			}
+		}
+
+		TArray<UNiagaraComponent*> components;
+		Camera->Grid->AtmosphereComponent->WaterComponents.GenerateKeyArray(components);
+		for (int32 i = components.Num() - 1; i > -1; i--) {
+			UNiagaraComponent* waterComp = components[i];
+
+			if (!waterComp || !waterComp->IsActive()) {
+				Camera->Grid->AtmosphereComponent->WaterComponents.Remove(waterComp);
+				components.RemoveAt(i);
+
+				continue;
+			}
+
+			FVector point;
+			waterComp->GetClosestPointOnCollision(LastTransform.GetLocation(), point);
+
+			if (FVector::DistXY(point, LastTransform.GetLocation()) > FVector::DistXY(closestPoint, LastTransform.GetLocation()))
+				continue;
+
+			closestPoint = point;
 		}
 
 		CalculateAmbientVolume(AmbientRainAudioComponent, volume, closestPoint, true);

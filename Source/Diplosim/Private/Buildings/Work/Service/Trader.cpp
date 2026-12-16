@@ -110,7 +110,7 @@ void ATrader::SubmitOrder()
 
 	FVector location = BuildingMesh->GetSocketLocation("ParticleSocket");
 	Camera->AudioManager->PlayAmbientSound("SubmitOrder", this, Sound, location, false);
-	Camera->CameraShakeManager->CreateCameraShake("SubmitOrder", this, CannonShake, location, 0.0f, 1000.0f);
+	Camera->CameraShakeManager->CreateCameraShake("SubmitOrder", this, CannonShake, location, false, 0.0f, 1000.0f);
 
 	int32 money = 0;
 

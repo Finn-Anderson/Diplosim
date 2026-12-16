@@ -101,6 +101,7 @@ int32 UDiplosimSaveGame::SaveGame(ACamera* Camera, int32 Index, FString ID)
 		for (FCameraShakeStruct shakeStruct : Camera->CameraShakeManager->GetCameraShakeSructs(actor)) {
 			FCameraShakeData shakeData;
 			shakeData.ID = shakeStruct.ID;
+			shakeData.bFollowLocation = shakeStruct.bFollowLocation;
 			shakeData.Time = shakeStruct.Time;
 
 			for (const UCameraShakeSourceComponent* component : shakeStruct.Components) {
@@ -261,6 +262,9 @@ void UDiplosimSaveGame::SaveWorld(FActorSaveData& ActorData, AActor* Actor, int3
 	worldSaveData.AtmosphereData.TargetWindSpeed = grid->AtmosphereComponent->TargetWindSpeed;
 	worldSaveData.AtmosphereData.SunRotation = grid->AtmosphereComponent->Sun->GetRelativeRotation();
 	worldSaveData.AtmosphereData.MoonRotation = grid->AtmosphereComponent->Moon->GetRelativeRotation();
+	worldSaveData.AtmosphereData.WaterClasses.Empty();
+	for (auto& element : grid->AtmosphereComponent->WaterComponents)
+		worldSaveData.AtmosphereData.WaterClasses.Add(element.Key->GetAsset(), element.Value->GetName());
 
 	worldSaveData.NaturalDisasterData.DisasterChance = grid->AtmosphereComponent->NaturalDisasterComponent->DisasterChance;
 	worldSaveData.NaturalDisasterData.Frequency = grid->AtmosphereComponent->NaturalDisasterComponent->Frequency;
@@ -1231,7 +1235,9 @@ void UDiplosimSaveGame::LoadAI(ACamera* Camera, ADiplosimGameModeBase* Gamemode,
 	ai->MovementComponent->CurrentAnim = AIData.MovementData.CurrentAnim;
 	ai->MovementComponent->LastUpdatedTime = Camera->GetWorld()->GetTimeSeconds();
 
-	if (Actor->IsA<AEnemy>()) {
+	if (GamemodeData.SnakeNames.Contains(ActorData.Name))
+		Gamemode->Snakes.Add(ai);
+	else if (Actor->IsA<AEnemy>()) {
 		for (FEnemyData data : GamemodeData.EnemyData) {
 			if (!data.EnemyNames.Contains(ActorData.Name))
 				continue;
@@ -1247,15 +1253,13 @@ void UDiplosimSaveGame::LoadAI(ACamera* Camera, ADiplosimGameModeBase* Gamemode,
 			break;
 		}
 	}
-	else if (GamemodeData.SnakeNames.Contains(ActorData.Name))
-		Gamemode->Snakes.Add(ai);
 	else if (WorldData.BirdNames.Contains(ActorData.Name))
 		Camera->Grid->Birds.Add(ai);
 	else {
 		FFactionStruct* faction = Camera->ConquestManager->GetFaction(AIData.FactionName);
 		if (AIData.Type == "Citizen")
 			faction->Citizens.Add(Cast<ACitizen>(ai));
-		else if (AIData.Type == "Citizen")
+		else if (AIData.Type == "Rebel")
 			faction->Rebels.Add(Cast<ACitizen>(ai));
 		else
 			faction->Clones.Add(ai);
@@ -1603,11 +1607,15 @@ void UDiplosimSaveGame::InitialiseObjects(ACamera* Camera, ADiplosimGameModeBase
 
 	for (const FCameraShakeData shakeData : ActorData.Shakes)
 		for (const FCameraShakeComponentData& componentData: shakeData.CameraShakeComponentData)
-			Camera->CameraShakeManager->CreateCameraShake(shakeData.ID, ActorData.Actor, componentData.Class, componentData.Location, componentData.InnerRadius, componentData.OuterRadius, 1.0f, shakeData.Time);
+			Camera->CameraShakeManager->CreateCameraShake(shakeData.ID, ActorData.Actor, componentData.Class, componentData.Location, shakeData.bFollowLocation, componentData.InnerRadius, componentData.OuterRadius, 1.0f, shakeData.Time);
 
 	for (const FAmbientSoundData soundData : ActorData.Sounds)
 		for (const FAudioComponentData& componentData : soundData.AmbientSoundComponentData)
 			Camera->AudioManager->PlayAmbientSound(soundData.ID, ActorData.Actor, componentData.Class, componentData.Location, soundData.bFollowLocation, soundData.bLoop, componentData.Pitch, soundData.Time);
+
+	for (auto& element : Saves[Index].WorldData.AtmosphereData.WaterClasses)
+		if (element.Value == ActorData.Name)
+			Camera->Grid->AtmosphereComponent->CreateWaterComponent(element.Key, ActorData.Actor);
 }
 
 void UDiplosimSaveGame::InitialiseAI(ACamera* Camera, FActorSaveData& ActorData, FAIData& AIData, FActorSaveData SavedData)

@@ -265,7 +265,7 @@ void UHealthComponent::Death(AActor* Attacker, bool bLoad)
 				deathComp->SetVariableFloat(TEXT("Radius"), dimensions.X / 2);
 
 				Camera->Grid->AIVisualiser->DestructingActors.Add(actor, GetWorld()->GetTimeSeconds());
-				Camera->CameraShakeManager->CreateCameraShake("Death", actor, Shake, origin, 0.0f, (dimensions.X * dimensions.Y * dimensions.Z) / 5000.0f);
+				Camera->CameraShakeManager->CreateCameraShake("Death", actor, Shake, origin, false, 0.0f, (dimensions.X * dimensions.Y * dimensions.Z) / 5000.0f);
 			}
 		});
 	}

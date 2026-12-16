@@ -100,9 +100,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Atmosphere")
 		FCalendarStruct Calendar;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fire")
-		class UNiagaraSystem* FireSystem;
-
 	UPROPERTY(BlueprintReadOnly, Category = "Wind")
 		FRotator WindRotation;
 
@@ -133,7 +130,18 @@ public:
 
 	UNiagaraComponent* GetFireComponent(AActor* Actor, int32 Instance = INDEX_NONE);
 
-	void ClearFire(AActor* Actor);
+	void ClearFire(AActor* Actor, int32 Instance = INDEX_NONE);
+
+	void CreateWaterComponent(class UNiagaraSystem* WaterSystem, AActor* Actor);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fire")
+		class UNiagaraSystem* FireSystem;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fire")
+		class USoundBase* FireSound;
+
+	UPROPERTY()
+		TMap<class UNiagaraComponent*, AActor*> WaterComponents;
 
 	// Seasons
 	void SetSeasonAffect(FString Period, float Increment);

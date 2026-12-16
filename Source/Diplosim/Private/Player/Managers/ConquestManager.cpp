@@ -71,6 +71,7 @@ FFactionStruct UConquestManager::InitialiseFaction(FString Name)
 void UConquestManager::CreatePlayerFaction()
 {
 	Factions.Add(InitialiseFaction(Camera->ColonyName));
+	Camera->UpdateEventInfoDisplay();
 }
 
 void UConquestManager::FinaliseFactions(ABroch* EggTimer)

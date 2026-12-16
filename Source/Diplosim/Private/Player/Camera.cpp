@@ -8,7 +8,6 @@
 #include "EnhancedInputComponent.h"
 #include "InputMappingContext.h"
 #include "Components/WidgetComponent.h"
-#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/DecalComponent.h"
 #include "NiagaraComponent.h"
 
@@ -713,6 +712,19 @@ void ACamera::Attach(AActor* Actor, USceneComponent* Component, int32 Instance, 
 		return;
 
 	AttachedTo.bAttachCamera = true;
+
+	if (Actor->IsA<AAI>()) {
+		AAI* ai = Cast<AAI>(Actor);
+
+		TArray<FVector> points;
+		points.Add(ai->MovementComponent->Transform.GetLocation());
+		points.Append(ai->MovementComponent->Points);
+
+		Grid->AIVisualiser->SetSplinePoints(points);
+
+		if (ai->IsA<ACitizen>())
+			FocusedCitizen = Cast<ACitizen>(ai);
+	}
 }
 
 void ACamera::SetAttachedLocation(FVector Location)

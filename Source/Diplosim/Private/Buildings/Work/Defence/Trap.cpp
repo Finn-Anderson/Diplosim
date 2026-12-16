@@ -82,7 +82,7 @@ void ATrap::ActivateTrap()
 	}
 
 	Camera->AudioManager->PlayAmbientSound("Trap", this, Sound, GetActorLocation(), false);
-	Camera->CameraShakeManager->CreateCameraShake("Trap", this, Shake, GetActorLocation(), 0.0f, 500.0f);
+	Camera->CameraShakeManager->CreateCameraShake("Trap", this, Shake, GetActorLocation(), false, 0.0f, 500.0f);
 
 	ParticleComponent->Activate();
 

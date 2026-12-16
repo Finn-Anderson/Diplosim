@@ -240,6 +240,15 @@ public:
 
 	bool DoesCitizenHaveHat(ACitizen* Citizen);
 
+	// Spline Movement
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spline")
+		class USplineComponent* SplineComponent;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spline")
+		class UStaticMesh* SplineStaticMesh;
+
+	void SetSplinePoints(TArray<FVector> Points);
+
 private:
 	void RemoveInstances(class UAIInstancedStaticMeshComponent* ISM, TArray<AAI*>& AIList, int32 StartInstance = 0, bool bRemove = true, TArray<int32> InstancesToDelete = {});
 	void RemoveInstances(class UAIInstancedStaticMeshComponent* ISM, TArray<ACitizen*>& CitizensList, int32 StartInstance = 0, bool bRemove = true, TArray<int32> InstancesToDelete = {});
@@ -284,4 +293,7 @@ private:
 	FCriticalSection BuildingRotationLock;
 
 	float HarvestVisualCooldownTimer;
+
+	TArray<class USplineMeshComponent*> SplineMeshComponents;
+	FCriticalSection SpineLock;
 };
