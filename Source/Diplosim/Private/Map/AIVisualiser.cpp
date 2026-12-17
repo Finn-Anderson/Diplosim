@@ -191,6 +191,7 @@ void UAIVisualiser::AddInstances(ACamera* Camera, UAIInstancedStaticMeshComponen
 		return;
 
 	bool bCrystalVisible = Camera->Grid->CrystalMesh->GetCustomPrimitiveData().Data[0] > 0.0f;
+	ADiplosimGameModeBase* gamemode = Camera->GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>();
 
 	TArray<FTransform> transforms;
 	for (int32 i = ISM->GetInstanceCount(); i < AIList.Num(); i++) {
@@ -200,8 +201,13 @@ void UAIVisualiser::AddInstances(ACamera* Camera, UAIInstancedStaticMeshComponen
 		if (bHat)
 			transform = GetHatTransform(Cast<ACitizen>(ai));
 
-		if (ai->SpawnSystem && bCrystalVisible)
-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(Camera->GetWorld(), ai->SpawnSystem, transform.GetLocation());
+		if (bCrystalVisible || !gamemode->DoesEnemiesContainAI(ai).Key) {
+			if (ai->SpawnSystem)
+				UNiagaraFunctionLibrary::SpawnSystemAtLocation(Camera->GetWorld(), ai->SpawnSystem, transform.GetLocation());
+
+			if (ai->SpawnSound)
+				Camera->AudioManager->PlayAmbientSound("Spawn", ai, ai->SpawnSound, transform.GetLocation(), false);
+		}
 
 		transforms.Add(transform);
 	}

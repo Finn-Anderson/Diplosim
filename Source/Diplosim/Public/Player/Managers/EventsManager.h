@@ -52,6 +52,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Event")
 		TArray<FEventStruct> InitEvents;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
+		TArray<class USoundBase*> MassSounds;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
+		TArray<class USoundBase*> MassSoundsFox;
+
 	UPROPERTY()
 		class ACamera* Camera;
 

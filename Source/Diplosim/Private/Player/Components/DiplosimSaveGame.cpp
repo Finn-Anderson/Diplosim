@@ -99,6 +99,9 @@ int32 UDiplosimSaveGame::SaveGame(ACamera* Camera, int32 Index, FString ID)
 		actorData.Transform = actor->GetActorTransform();
 
 		for (FCameraShakeStruct shakeStruct : Camera->CameraShakeManager->GetCameraShakeSructs(actor)) {
+			if (shakeStruct.ID == "Particle")
+				continue;
+
 			FCameraShakeData shakeData;
 			shakeData.ID = shakeStruct.ID;
 			shakeData.bFollowLocation = shakeStruct.bFollowLocation;
@@ -118,6 +121,9 @@ int32 UDiplosimSaveGame::SaveGame(ACamera* Camera, int32 Index, FString ID)
 		}
 
 		for (FAmbientSoundStruct soundStruct : Camera->AudioManager->GetAmbientSoundSructs(actor)) {
+			if (soundStruct.ID == "Particle")
+				continue;
+
 			FAmbientSoundData soundData;
 			soundData.ID = soundStruct.ID;
 			soundData.bFollowLocation = soundStruct.bFollowLocation;

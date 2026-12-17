@@ -16,6 +16,7 @@
 #include "Map/Grid.h"
 #include "Map/Atmosphere/AtmosphereComponent.h"
 #include "Player/Camera.h"
+#include "Player/Managers/AudioManager.h"
 #include "Player/Managers/ConquestManager.h"
 #include "Player/Managers/ArmyManager.h"
 #include "Player/Managers/CitizenManager.h"
@@ -380,6 +381,29 @@ void UEventsManager::StartEvent(FFactionStruct* Faction, FEventStruct* Event, in
 		report.Wanted.Append(Event->Attendees);
 
 		Faction->Police.PoliceReports.Add(report);
+	}
+	else if (Event->Type == EEventType::Mass) {
+		for (ABuilding* building : Faction->Buildings) {
+			if (!building->IsA(Event->Building) || building->GetOccupied().IsEmpty())
+				continue;
+
+			ABooster* religiousBuilding = Cast<ABooster>(building);
+			TArray<FString> values;
+			religiousBuilding->BuildingsToBoost.GenerateValueArray(values);
+
+			USoundBase* sound = nullptr;
+			if (values[0] == "Fox")
+				sound = MassSoundsFox[0, Camera->Stream.RandRange(0, MassSoundsFox.Num() - 1)];
+			else {
+				int32 hour = Camera->Grid->AtmosphereComponent->Calendar.Hour;
+				if (hour >= 12)
+					hour -= 12;
+
+				sound = MassSounds[hour];
+			}
+
+			Camera->AudioManager->PlayAmbientSound("Mass", building, sound, building->GetActorLocation(), true);
+		}
 	}
 
 	Async(EAsyncExecution::TaskGraphMainThread, [this, Event]() { Camera->ShowEvent("Event", EnumToString<EEventType>(Event->Type)); });

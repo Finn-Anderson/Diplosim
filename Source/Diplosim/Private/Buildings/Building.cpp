@@ -1234,10 +1234,10 @@ void ABuilding::SetNiagaraAudioCameraShake(USoundBase* NiagaraSound, TSubclassOf
 	FVector point = bLocalSpace ? GetActorLocation() + Location : Location;
 
 	if (NiagaraSound)
-		Camera->AudioManager->PlayAmbientSound("ParticleSound", this, NiagaraSound, point, false);
+		Camera->AudioManager->PlayAmbientSound("Particle", this, NiagaraSound, point, false);
 
 	if (NiagaraShake)
-		Camera->CameraShakeManager->CreateCameraShake("ParticleShake", this, NiagaraShake, point, false, 0.0f, 1000.0f);
+		Camera->CameraShakeManager->CreateCameraShake("Particle", this, NiagaraShake, point, false, 0.0f, 1000.0f);
 }
 
 bool ABuilding::CheckStored(ACitizen* Citizen, TArray<FItemStruct> Items)

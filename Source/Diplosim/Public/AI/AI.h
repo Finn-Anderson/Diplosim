@@ -60,6 +60,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
 		class UNiagaraSystem* SpawnSystem;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
+		class USoundBase* SpawnSound;
+
 	UPROPERTY()
 		FLinearColor Colour;
 
