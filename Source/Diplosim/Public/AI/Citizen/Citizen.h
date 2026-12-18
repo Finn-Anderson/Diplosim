@@ -100,7 +100,7 @@ class DIPLOSIM_API ACitizen : public AAI
 public:
 	ACitizen();
 
-	void CitizenSetup(FFactionStruct* Faction);
+	virtual void SetupAI(FFactionStruct* Faction) override;
 
 	void ClearCitizen();
 

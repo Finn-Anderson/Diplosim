@@ -202,9 +202,10 @@ void AFestival::StartFestival(bool bFireFestival)
 
 		if (bFireFestival)
 			Camera->AudioManager->PlayAmbientSound("Festival", this, Camera->Grid->AtmosphereComponent->FireSound, GetActorLocation(), true, true);
+		else
+			ParticleComponent->SetVariableObject(TEXT("Callback"), this);
 
 		FestivalMesh->SetRelativeScale3D(FVector(z));
-		ParticleComponent->SetVariableObject(TEXT("Callback"), this);
 		ParticleComponent->Activate();
 
 		SetActorTickEnabled(true);

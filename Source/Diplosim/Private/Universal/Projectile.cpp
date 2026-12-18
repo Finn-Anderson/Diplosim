@@ -69,8 +69,9 @@ void AProjectile::BeginPlay()
 	APlayerController* PController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	ACamera* camera = PController->GetPawn<ACamera>();
 
-	FString id = "Travel" + GetName();
-	camera->AudioManager->PlayAmbientSound(id, this, TravelSound, GetActorLocation(), true, true);
+	camera->AudioManager->PlayAmbientSound("Spawn", this, SpawnSound, GetActorLocation(), false);
+
+	camera->AudioManager->PlayAmbientSound("Travel", this, TravelSound, GetActorLocation(), true, true);
 }
 
 void AProjectile::Tick(float DeltaTime)

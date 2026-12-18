@@ -12,19 +12,11 @@ class DIPLOSIM_API ABird : public AAI
 public:
 	ABird();
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
-		TArray<class USoundBase*> Chirps;
-
-	void SetupBird();
+	virtual void SetupAI(FFactionStruct* Faction = nullptr) override;
 
 	UFUNCTION()
 		void Poo();
 
-	UFUNCTION()
-		void Chirp();
-
 private:
 	int32 GetPooTimer();
-
-	int32 GetChirpTimer();
 };

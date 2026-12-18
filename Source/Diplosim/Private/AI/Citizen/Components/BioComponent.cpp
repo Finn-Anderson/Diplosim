@@ -356,7 +356,7 @@ void UBioComponent::HaveChild()
 	c->BioComponent->Father = Partner;
 
 	c->BioComponent->SetSex(faction->Citizens);
-	c->CitizenSetup(faction);
+	c->SetupAI(faction);
 
 	Adopt(c);
 

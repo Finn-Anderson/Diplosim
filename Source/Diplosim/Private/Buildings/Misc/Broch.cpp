@@ -52,7 +52,7 @@ void ABroch::SpawnCitizens()
 		ACitizen* citizen = GetWorld()->SpawnActor<ACitizen>(CitizenClass, FVector::Zero(), FRotator::ZeroRotator, params);
 		citizen->MovementComponent->Transform = transform;
 
-		citizen->CitizenSetup(faction);
+		citizen->SetupAI(faction);
 
 		citizen->BioComponent->SetSex(faction->Citizens);
 

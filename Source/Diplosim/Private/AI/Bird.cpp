@@ -17,11 +17,11 @@ ABird::ABird()
 
 }
 
-void ABird::SetupBird()
+void ABird::SetupAI(FFactionStruct* Faction)
 {
-	Camera->TimerManager->CreateTimer("Poo", this, GetPooTimer(), "Poo", {}, false, true);
+	Super::SetupAI(Faction);
 
-	Camera->TimerManager->CreateTimer("Chirp", this, GetChirpTimer(), "Chirp", {}, false, true);
+	Camera->TimerManager->CreateTimer("Poo", this, GetPooTimer(), "Poo", {}, false, true);
 }
 
 void ABird::Poo()
@@ -37,23 +37,9 @@ void ABird::Poo()
 	Camera->TimerManager->CreateTimer("Poo", this, GetPooTimer(), "Poo", {}, false, true);
 }
 
-void ABird::Chirp()
-{
-	USoundBase* sound = Chirps[Camera->Stream.RandRange(0, Chirps.Num() - 1)];
-
-	Camera->AudioManager->PlayAmbientSound("Chirp", this, sound, GetActorLocation(), true, false, VoicePitch);
-
-	Camera->TimerManager->CreateTimer("Chirp", this, GetChirpTimer(), "Chirp", {}, false, true);
-}
-
 int32 ABird::GetPooTimer()
 {
 	int32 timeToCompleteDay = Camera->Grid->AtmosphereComponent->GetTimeToCompleteDay();
 
 	return Camera->Stream.RandRange(timeToCompleteDay / 8, timeToCompleteDay / 4);
-}
-
-int32 ABird::GetChirpTimer()
-{
-	return Camera->Stream.RandRange(1, 20);
 }

@@ -2,6 +2,7 @@
 
 #include "NavigationSystem.h"
 #include "NavigationPath.h"
+#include "NiagaraComponent.h"
 
 #include "AI/AIMovementComponent.h"
 #include "AI/DiplosimAIController.h"
@@ -357,6 +358,12 @@ void UEventsManager::GotoEvent(ACitizen* Citizen, FEventStruct* Event, FFactionS
 
 void UEventsManager::StartEvent(FFactionStruct* Faction, FEventStruct* Event, int32 Hour)
 {
+	if (Event->Building == nullptr && Event->Venue == nullptr) {
+		Faction->Events.RemoveSingle(*Event);
+
+		return;
+	}
+
 	Event->bStarted = true;
 
 	if (Event->Type != EEventType::Protest) {
@@ -405,6 +412,8 @@ void UEventsManager::StartEvent(FFactionStruct* Faction, FEventStruct* Event, in
 			Camera->AudioManager->PlayAmbientSound("Mass", building, sound, building->GetActorLocation(), true);
 		}
 	}
+	else if (Event->Type == EEventType::Marriage)
+		ActivateWeddingSystem(Event->Venue);
 
 	Async(EAsyncExecution::TaskGraphMainThread, [this, Event]() { Camera->ShowEvent("Event", EnumToString<EEventType>(Event->Type)); });
 }
@@ -414,10 +423,13 @@ void UEventsManager::EndEvent(FFactionStruct* Faction, FEventStruct* Event, int3
 	Event->Attendees.Empty();
 	Event->bStarted = false;
 
-	if (Event->Type == EEventType::Festival)
+	if (Event->Type == EEventType::Festival) {
 		for (ABuilding* building : Faction->Buildings)
 			if (building->IsA<AFestival>())
 				Cast<AFestival>(building)->StopFestival();
+	}
+	else if (Event->Type == EEventType::Marriage)
+		Event->Venue->ParticleComponent->Deactivate();
 
 	for (ACitizen* citizen : Faction->Citizens) {
 		if (Event->Type == EEventType::Festival) {
@@ -482,7 +494,7 @@ void UEventsManager::CreateWedding(int32 Hour)
 			checked.Add(citizen);
 			checked.Add(partner);
 
-			if (IsOnEventWhitelist(&faction, citizen))
+			if (IsOnEventWhitelist(&faction, citizen) || citizen->Spirituality.Faith == "Fox" || partner->Spirituality.Faith == "Fox")
 				continue;
 
 			TArray<FPersonality*> personalities = Camera->CitizenManager->GetCitizensPersonalities(citizen);
@@ -612,4 +624,12 @@ void UEventsManager::CreateWedding(int32 Hour)
 			CreateEvent(faction.Name, EEventType::Marriage, nullptr, chosenChurch, chosenDates[index].Period, chosenDates[index].Day, chosenDates[index].Hours, false, whitelist);
 		}
 	}
+}
+
+void UEventsManager::ActivateWeddingSystem(ABuilding* Building)
+{
+	Building->ParticleComponent->SetAsset(WeddingSystem);
+	Building->ParticleComponent->SetVariableObject(TEXT("Callback"), Building);
+
+	Building->ParticleComponent->Activate();
 }

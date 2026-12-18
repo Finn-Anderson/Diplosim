@@ -11,8 +11,10 @@
 #include "Buildings/Building.h"
 #include "Map/Grid.h"
 #include "Player/Camera.h"
-#include "Player/Managers/ConquestManager.h"
 #include "Player/Managers/ArmyManager.h"
+#include "Player/Managers/AudioManager.h"
+#include "Player/Managers/ConquestManager.h"
+#include "Player/Managers/DiplosimTimerManager.h"
 #include "Universal/HealthComponent.h"
 #include "Universal/AttackComponent.h"
 
@@ -43,6 +45,11 @@ AAI::AAI()
 	Colour = FLinearColor();
 	VoicePitch = 1.0f;
 	bWet = false;
+	WetTime = 0.0f;
+	bSpawn = true;
+
+	MinPassiveAudioSeconds = 1.0f;
+	MaxPassiveAudioSeconds = 20.0f;
 }
 
 void AAI::BeginPlay()
@@ -62,6 +69,20 @@ void AAI::BeginPlay()
 
 	Colour = FLinearColor(Camera->Stream.FRandRange(0.0f, 1.0f), Camera->Stream.FRandRange(0.0f, 1.0f), Camera->Stream.FRandRange(0.0f, 1.0f));
 	VoicePitch = Camera->Stream.RandRange(0.8f, 1.2f);
+}
+
+void AAI::SetupAI(FFactionStruct* Faction)
+{
+	Camera->TimerManager->CreateTimer("PassiveAudio", this, Camera->Stream.RandRange(1, 20), "PassiveAudio", {}, false, true);
+}
+
+void AAI::PlayPassiveAudio()
+{
+	USoundBase* sound = PassiveAudio[Camera->Stream.RandRange(0, PassiveAudio.Num() - 1)];
+
+	Camera->AudioManager->PlayAmbientSound("PassiveAudio", this, sound, GetActorLocation(), true, false, VoicePitch);
+
+	Camera->TimerManager->CreateTimer("PassiveAudio", this, Camera->Stream.RandRange(1, 20), "PassiveAudio", {}, false, true);
 }
 
 void AAI::MoveToBroch()

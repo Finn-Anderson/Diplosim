@@ -43,6 +43,7 @@
 #include "Player/Managers/ArmyManager.h"
 #include "Player/Managers/DiplosimTimerManager.h"
 #include "Player/Managers/DiseaseManager.h"
+#include "Player/Managers/EventsManager.h"
 #include "Player/Components/CameraMovementComponent.h"
 #include "Player/Components/BuildComponent.h"
 #include "Player/Components/SaveGameComponent.h"
@@ -582,6 +583,11 @@ void UDiplosimSaveGame::SaveAI(ACamera* Camera, FActorSaveData& ActorData, FAIDa
 
 	AIData.Colour = ai->Colour;
 	AIData.VoicePitch = ai->VoicePitch;
+
+	AIData.bWet = ai->bWet;
+	AIData.WetTime = ai->WetTime;
+
+	AIData.bSpawn = ai->bSpawn;
 
 	if (ai->MovementComponent->bSetPoints)
 		AIData.MovementData.Points = ai->MovementComponent->TempPoints;
@@ -1234,6 +1240,11 @@ void UDiplosimSaveGame::LoadAI(ACamera* Camera, ADiplosimGameModeBase* Gamemode,
 	ai->Colour = AIData.Colour;
 	ai->VoicePitch = AIData.VoicePitch;
 
+	ai->bWet = AIData.bWet;
+	ai->WetTime = AIData.WetTime;
+
+	ai->bSpawn = AIData.bSpawn;
+
 	ai->AIController->MoveRequest.SetLocation(AIData.MovementData.Location);
 	ai->AIController->MoveRequest.SetGoalInstance(AIData.MovementData.Instance);
 
@@ -1753,8 +1764,12 @@ void UDiplosimSaveGame::InitialiseFactions(ACamera* Camera, FActorSaveData& Acto
 			FEventStruct& event = faction->Events[i];
 			FEventData eventData = data.EventsData[i];
 
-			if (SavedData.Name == eventData.VenueName)
+			if (SavedData.Name == eventData.VenueName) {
 				event.Venue = Cast<ABuilding>(SavedData.Actor);
+
+				if (eventData.Type == EEventType::Marriage && eventData.bStarted)
+					Camera->EventsManager->ActivateWeddingSystem(event.Venue);
+			}
 
 			if (eventData.WhitelistNames.Contains(SavedData.Name))
 				event.Whitelist.Add(Cast<ACitizen>(SavedData.Actor));

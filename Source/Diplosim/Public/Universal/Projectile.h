@@ -52,6 +52,9 @@ public:
 		class USoundBase* TravelSound;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+		class USoundBase* SpawnSound;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 		class USoundBase* ExplodeSound;
 
 	UPROPERTY()

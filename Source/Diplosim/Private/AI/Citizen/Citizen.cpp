@@ -78,8 +78,10 @@ ACitizen::ACitizen()
 	ImmunityTimer = 0;
 }
 
-void ACitizen::CitizenSetup(FFactionStruct* Faction)
+void ACitizen::SetupAI(FFactionStruct* Faction)
 {
+	Super::SetupAI(Faction);
+
 	Faction->Citizens.Add(this);
 
 	int32 timeToCompleteDay = Camera->Grid->AtmosphereComponent->GetTimeToCompleteDay();

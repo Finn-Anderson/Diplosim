@@ -726,6 +726,15 @@ struct FAIData
 		float VoicePitch;
 
 	UPROPERTY()
+		bool bWet;
+
+	UPROPERTY()
+		double WetTime;
+
+	UPROPERTY()
+		bool bSpawn;
+
+	UPROPERTY()
 		FVector SpawnLocation;
 
 	UPROPERTY()
@@ -741,6 +750,9 @@ struct FAIData
 		Colour = FLinearColor();
 		Type = "";
 		VoicePitch = 1.0f;
+		bWet = false;
+		WetTime = 0.0f;
+		bSpawn = false;
 		SpawnLocation = FVector::Zero();
 	}
 };

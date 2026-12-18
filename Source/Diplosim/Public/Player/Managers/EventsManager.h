@@ -49,6 +49,8 @@ public:
 
 	void CreateWedding(int32 Hour);
 
+	void ActivateWeddingSystem(class ABuilding* Building);
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Event")
 		TArray<FEventStruct> InitEvents;
 
@@ -57,6 +59,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
 		TArray<class USoundBase*> MassSoundsFox;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Event")
+		class UNiagaraSystem* WeddingSystem;
 
 	UPROPERTY()
 		class ACamera* Camera;

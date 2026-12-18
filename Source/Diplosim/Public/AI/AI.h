@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Universal/DiplosimUniversalTypes.h"
 #include "GameFramework/Character.h"
 #include "AI.generated.h"
 
@@ -16,6 +17,10 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
+	virtual void SetupAI(FFactionStruct* Faction = nullptr);
+
+	void PlayPassiveAudio();
+
 	void MoveToBroch();
 
 	bool CanReach(AActor* Actor, float Reach, FVector Location = FVector::Zero());
@@ -30,6 +35,15 @@ public:
 
 	UPROPERTY()
 		float VoicePitch;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+		TArray<class USoundBase*> PassiveAudio;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+		int32 MinPassiveAudioSeconds;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sound")
+		int32 MaxPassiveAudioSeconds;
 
 	// Fighting
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Health")
@@ -71,4 +85,10 @@ public:
 
 	UPROPERTY()
 		bool bWet;
+
+	UPROPERTY()
+		double WetTime;
+
+	UPROPERTY()
+		bool bSpawn;
 };

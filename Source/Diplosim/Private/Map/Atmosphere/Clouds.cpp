@@ -425,6 +425,7 @@ void UCloudComponent::SetGradualWetness(float DeltaTime)
 				if (component->IsA<UAIInstancedStaticMeshComponent>()) {
 					AAI* ai = Grid->AIVisualiser->GetHISMAI(Grid->Camera, Cast<UAIInstancedStaticMeshComponent>(component), hit.Item);
 					ai->bWet = true;
+					ai->WetTime = Grid->GetWorld()->GetTimeSeconds() + 30.0f;
 				}
 				else {
 					if (hit.GetActor()->IsA<ABuilding>())

@@ -190,9 +190,6 @@ void UAIVisualiser::AddInstances(ACamera* Camera, UAIInstancedStaticMeshComponen
 	if (AIList.Num() <= ISM->GetInstanceCount())
 		return;
 
-	bool bCrystalVisible = Camera->Grid->CrystalMesh->GetCustomPrimitiveData().Data[0] > 0.0f;
-	ADiplosimGameModeBase* gamemode = Camera->GetWorld()->GetAuthGameMode<ADiplosimGameModeBase>();
-
 	TArray<FTransform> transforms;
 	for (int32 i = ISM->GetInstanceCount(); i < AIList.Num(); i++) {
 		AAI* ai = AIList[i];
@@ -201,12 +198,14 @@ void UAIVisualiser::AddInstances(ACamera* Camera, UAIInstancedStaticMeshComponen
 		if (bHat)
 			transform = GetHatTransform(Cast<ACitizen>(ai));
 
-		if (bCrystalVisible || !gamemode->DoesEnemiesContainAI(ai).Key) {
+		if (ai->bSpawn) {
 			if (ai->SpawnSystem)
 				UNiagaraFunctionLibrary::SpawnSystemAtLocation(Camera->GetWorld(), ai->SpawnSystem, transform.GetLocation());
 
 			if (ai->SpawnSound)
 				Camera->AudioManager->PlayAmbientSound("Spawn", ai, ai->SpawnSound, transform.GetLocation(), false);
+
+			ai->bSpawn = false;
 		}
 
 		transforms.Add(transform);
@@ -677,6 +676,9 @@ void UAIVisualiser::UpdateCitizenVisuals(UAIInstancedStaticMeshComponent* ISM, A
 void UAIVisualiser::UpdateGradualVisuals(UAIInstancedStaticMeshComponent* ISM, AAI* AI, int32 Instance, float DeltaTime, TArray<int32>& Instances)
 {
 	// Wet
+	if (AI->bWet && AI->WetTime > AI->GetWorld()->GetTimeSeconds())
+		AI->bWet = false;
+
 	int32 value = ISM->PerInstanceSMCustomData[Instance * ISM->NumCustomDataFloats];
 	if (AI->bWet) {
 		value += DeltaTime;

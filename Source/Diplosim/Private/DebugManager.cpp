@@ -137,7 +137,7 @@ void UDebugManager::SpawnCitizen(int32 Amount, int32 Age)
 		citizen->MovementComponent->Transform = transform;
 
 		citizen->BioComponent->SetSex(faction->Citizens);
-		citizen->CitizenSetup(faction);
+		citizen->SetupAI(faction);
 
 		if (Age >= 5)
 			citizen->GivePersonalityTrait(citizen->BioComponent->Mother.Get());

@@ -1719,7 +1719,7 @@ void AGrid::SpawnBirds()
 		transform.SetRotation(FRotator(0.0f, Camera->Stream.RandRange(0, 359), 0.0f).Quaternion());
 
 		ABird* bird = GetWorld()->SpawnActor<ABird>(BirdClass, FVector::Zero(), FRotator::ZeroRotator, params);
-		bird->SetupBird();
+		bird->SetupAI();
 		bird->MovementComponent->Transform = transform;
 
 		Birds.Add(bird);
